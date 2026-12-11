@@ -1,0 +1,13 @@
+{
+  "name": "aidlc",
+  "displayName": "AI-DLC",
+  "version": "0.8.0",
+  "description": "AI Development Lifecycle: spec (SRS/BD), develop (steering -> requirements -> design -> tasks -> code, quick flow), test case generation, code review, and retro.",
+  "author": "TuyenNV",
+  "repository": "https://github.com/bianitech/aidlc-gemini",
+  "suggestedPrompts": [
+    "Create steering for the current project",
+    "Create spec (SRS/BD) or requirements/design/tasks for a new feature",
+    "Review recent code changes following the AI-DLC process"
+  ]
+}
