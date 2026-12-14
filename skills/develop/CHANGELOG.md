@@ -2,6 +2,21 @@
 
 Records notable changes to the `aidlc-develop` skill (before 5.0.0: `aidlc-workflow`), starting from the current version (`version` in `SKILL.md` frontmatter). Format based on [Keep a Changelog](https://keepachangelog.com/), versioning follows [Semantic Versioning](https://semver.org/).
 
+## [10.0.0]
+
+### Changed
+
+- **BREAKING — A document's projects are declared in the `projects` frontmatter field, not inferred from the detail name** (`shared/conventions.md` § Determine `{project}` / § Cross-project documents, `references/output-conventions.md`, `templates/{requirements,design,tasks,plan,cr,fixbug}.md`, `hooks/session-context.md`, `quick-flow.md`, `spec-flow.md`, `SKILL.md`, `README.md`, 2 checklists): every document in `details/` has `projects: [{project}, ...]` right after `description`; the 3-file set declares the same value. Steering reading and `[{project}]` labels follow this field; there is no fallback to the detail name (old documents without `projects` → match by code path or ask the user).
+- **`{detail}` naming rules** (`shared/conventions.md` § Determine `{detail}`): a table by project scope (1 project / group / all) × spec scope (whole / part, add `_{subspec}`); dropped the "main project" concept. Group names refer to details of other specs, ask the user if none yet. The agent relies only on `projects`, never infers the project from the directory name.
+
+### Fixed
+
+- **Spec/plan status not moved after coding is done** (`spec-flow.md` B5, `quick-flow.md` Q4, `references/output-conventions.md`, `SKILL.md`): added the `implemented` status; at the end of Phase B (or Q4 of Quick Flow), when every task/step is `[x]` and lint/test/verify pass, the agent sets `status: implemented` on `requirements.md`, `design.md`, `tasks.md` (or the plan file). `SKILL.md` § gating treats `Implemented` like `Approved` when used as input.
+
+### Removed
+
+- **BREAKING — Pointer files `ref_*.md`, the `pointers` field, `templates/ref.md`:** pointer files are no longer created/synced. Find documents by project with a grep for `projects:`. Old specs: delete `ref_*.md`, add `projects` to the main document (drop `pointers`).
+
 ## [9.0.0]
 
 ### Changed

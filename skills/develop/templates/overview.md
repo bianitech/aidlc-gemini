@@ -28,7 +28,7 @@ status: draft
 ## 2. Projects
 
 <!--
-One row per project. Project column = the `{project}` directory name (kebab-case, no `_`), also the leading part of detail names in specs.
+One row per project. Project column = the `{project}` directory name (kebab-case, no `_`), also a value in the `projects` field of spec documents.
 Code: path from the project root, or the repo name if it lives in another repo. Stack: one line, details in `{project}/tech.md`.
 -->
 

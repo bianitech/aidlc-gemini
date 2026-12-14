@@ -350,7 +350,7 @@ project-root/
     │       ├── testcases/                 # testcase
     │       │   └── {name}.md              # xuất Excel: {name}-{version}.xlsx
     │       └── details/
-    │           └── {project}[_{subspec}]/ # detail
+    │           └── {detail}/              # detail
     │               ├── requirements.md    # develop (spec flow)
     │               ├── design.md          # tương đương DD
     │               ├── tasks.md
@@ -399,7 +399,7 @@ project-root/
 
 **Spec:**
 
-- Mỗi feature là một spec. SRS / BD dùng chung cho mọi team; requirements / design / tasks tách theo **detail** (`{project}` hoặc `{project}_{subspec}`, VD: `dashboard`, `ft-js`, `lambdas_report`). `{project}` trùng tên thư mục `steerings/{project}/` để agent đọc đúng steering; chỉ thêm `_{subspec}` khi một project chia thành nhiều bộ detail.
+- Mỗi feature là một spec. SRS / BD dùng chung cho mọi team; requirements / design / tasks tách theo **detail** (VD: `dashboard`, `ft-js`, `lambdas_report`). Tên chỉ để nhìn thư mục: project mà tài liệu đụng tới khai báo ở field `projects` trong frontmatter (trùng tên thư mục `steerings/{project}/`), agent dựa vào đó để đọc đúng steering. Đặt tên: `{project}` (1 project), `{nhóm}` (nhóm project), `{spec}` (tất cả project); thêm `_{subspec}` khi detail chỉ làm một phần spec.
 - Không nêu tên spec: agent tìm spec phù hợp, không có thì tạo spec mới và báo tên.
 - Không nêu detail: spec có một detail thì dùng luôn, có nhiều thì agent hỏi, chưa có thì agent đề xuất tên để bạn xác nhận.
 

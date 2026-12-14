@@ -9,6 +9,7 @@ Every file must have **YAML frontmatter** at the top of the file (before the tit
 name: {output name, kebab-case}
 version: {version from template}
 description: {1-sentence summary}
+projects: [{project}]   # only documents in details/
 based-on: {Document path / URL}
 author: {username}
 created-at: {YYYY-MM-DD}
@@ -25,6 +26,7 @@ status: draft
   - **Create:** inherit the `version` value from the template as-is at generation time (helps trace which template version was used). Do not change it yourself.
   - **Update:** bump the version following the semver rules in [Output Versioning](#2-output-versioning-semver). Version only increases, never decreases.
 - **description**: a short 1-sentence description of the scope/purpose of this specific output — do not repeat the content of the first section in the file (e.g. "Requirements for the account registration feature")
+- **projects** (documents in `details/`): list of projects the document changes code in, placed right after `description` (e.g. `projects: [pwa, desktop]`) — see `shared/conventions.md` § Cross-project documents.
 - **based-on**: path to the source document or related URL. If the user writes the request directly in the prompt → use the value `user prompt`
 - **author**: the user's name, determined in priority order:
   1. `git config user.name` (if available in the workspace)
@@ -37,9 +39,7 @@ status: draft
   - `draft` — default on creation
   - `reviewed` — after the user completes a self-review
   - `approved` — after the user's peer review confirms the artifact
-- **pointers** (cross-project documents only): list of pointer files, placed after `status` — see `shared/conventions.md` § Cross-project documents. Single-project documents do not have this field.
-
-**Exception — pointer files (`ref_*.md`):** frontmatter has only `name` and `ref` (always a list) per `templates/ref.md`; no version, status.
+  - `implemented` — implementation finished, every task/step `[x]`: the spec set (`requirements.md`, `design.md`, `tasks.md`) or the Quick Flow plan file. Set only by the agent, at the end of Phase B (`spec-flow.md` B5) / Q4 (`quick-flow.md`). Editing the content → back to `draft`
 
 ## 2. Output Versioning (semver)
 

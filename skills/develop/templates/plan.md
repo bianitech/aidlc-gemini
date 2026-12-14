@@ -2,6 +2,7 @@
 name: plan-{feature-name, kebab-case}
 version: 1.0.0
 description: {One-sentence summary of what this feature does}
+projects: [{project}]
 author: {username}
 created-at: {YYYY-MM-DD}
 reviewer:

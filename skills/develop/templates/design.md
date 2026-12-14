@@ -2,6 +2,7 @@
 name: design-{spec}-{detail}
 version: 1.0.0
 description: {One-sentence summary of the technical approach for this feature — do not repeat Section 1 Design Overview content}
+projects: [{project}]
 based-on: {Document path / URL}
 author: {username}
 created-at: {YYYY-MM-DD}

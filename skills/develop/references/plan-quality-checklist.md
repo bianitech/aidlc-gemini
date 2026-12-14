@@ -7,7 +7,7 @@ all 3 types: fixbug, cr, plan.
 
 ## Structure
 
-- [ ] Frontmatter complete: `type`, `spec`, `created`, `status`
+- [ ] Frontmatter complete per `references/output-conventions.md`: `name`, `version`, `description`, `projects`, `author`, `created-at`, `status`
 - [ ] No unfilled placeholders left: `{...}`
 - [ ] No leftover template comments in the output
 - [ ] All required sections have content (none left empty)
@@ -37,7 +37,7 @@ all 3 types: fixbug, cr, plan.
 - [ ] All files that will be affected are listed — none missed
 - [ ] Change descriptions are specific enough for a developer to understand the scope (not generic)
 - [ ] Downstream dependencies considered — not just the directly changed files
-- [ ] Plan touching several projects: every step has a `[{project}]` label; `pointers` matches the other affected projects, pointer files created/edited/deleted accordingly (`shared/conventions.md` § Cross-project documents)
+- [ ] `projects` matches the projects the plan actually touches; a plan touching several projects has a `[{project}]` label on every step (`shared/conventions.md` § Cross-project documents)
 
 ---
 

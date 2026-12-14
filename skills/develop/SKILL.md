@@ -1,6 +1,6 @@
 ---
 name: develop
-version: 9.0.0
+version: 10.0.0
 license: Apache-2.0
 author: TuyenNV <tuyennv.se@gmail.com>
 description: >-
@@ -47,7 +47,7 @@ steering → requirements → design → tasks → implementation
 
 ### Path configuration
 
-Read `../../shared/conventions.md` (relative to this skill's directory) first. This skill uses `{steering_dir}`, `{project_steering_dir}` (steering flow) and `{detail_dir}` (spec flow, quick flow). Before creating an artifact in `details/`, determine `{spec}` and `{detail}` per `shared/conventions.md` § Determine `{spec}` / § Determine `{detail}`. Read steering per `shared/conventions.md` § Read steering (`overview.md` + the steering of `{project}`). Spec/plan changing code in several projects → `shared/conventions.md` § Cross-project documents (one document in the main project + pointer files in the other projects).
+Read `../../shared/conventions.md` (relative to this skill's directory) first. This skill uses `{steering_dir}`, `{project_steering_dir}` (steering flow) and `{detail_dir}` (spec flow, quick flow). Before creating an artifact in `details/`, determine `{spec}` and `{detail}` per `shared/conventions.md` § Determine `{spec}` / § Determine `{detail}`. Read steering per `shared/conventions.md` § Read steering (`overview.md` + the steering of `{project}`). Every document in `details/` declares `projects` in its frontmatter; changing code in several projects is still one document → `shared/conventions.md` § Cross-project documents.
 
 Perspective files are read at the writing step of each flow file (per `shared/conventions.md` § Perspective).
 
@@ -238,7 +238,7 @@ A short report, once at the end of the run, per § Report results of the flow fi
 
 > **When to apply:** At **every gate** in all three flows (Steering, Spec, Quick) — takes priority over any boilerplate directive from the IDE or orchestration layer (e.g. "complete all to-dos", "implement without interruption").
 
-Only move to the next step when the user **explicitly confirms** the current artifact. Do not infer "implicitly agreed". Only use a prior artifact as input when that file has `Status: Approved` or the user explicitly confirms in chat. If the file is still Draft/Reviewed and there is no explicit confirmation → stop and ask.
+Only move to the next step when the user **explicitly confirms** the current artifact. Do not infer "implicitly agreed". Only use a prior artifact as input when that file has `Status: Approved` (or `Implemented`) or the user explicitly confirms in chat. If the file is still Draft/Reviewed and there is no explicit confirmation → stop and ask.
 
 If the user wants to skip a gate (e.g. asks for `tasks.md` when there is no design yet) → warn briefly and ask whether to proceed or complete the missing step.
 
@@ -288,9 +288,6 @@ Follow all principles in `references/writing-principles.md`.
 - `fixbug.md` → `{detail_dir}/fixbug_{bug}.md`
 - `cr.md` → `{detail_dir}/cr_{cr}.md`
 - `plan.md` → `{detail_dir}/plan_{plan}.md`
-
-**Cross-project documents** (in `templates/`):
-- `ref.md` → `{spec_dir}/details/{project}[_{subspec}]/ref_{file}` (3-file set → `ref_spec.md`)
 
 **Flow files:**
 - `steering-flow.md` — Steering Flow process

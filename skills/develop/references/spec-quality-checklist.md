@@ -21,7 +21,7 @@
 - [ ] No scope beyond the approved `requirements.md`.
 - [ ] Error Handling (Section 6) is the single source for Error Codes — Sections 3/4 only reference them.
 - [ ] Important decisions use the correct Context/Options/Decision/Rationale format (see `templates/design.md` Section 1).
-- [ ] Design touching several projects: `pointers` matches the other affected projects, pointer files created/edited/deleted accordingly (`shared/conventions.md` § Cross-project documents).
+- [ ] `projects` matches the projects the design actually touches and equals `requirements.md` (if the design finds projects added/removed, update `projects` in `requirements.md`) (`shared/conventions.md` § Cross-project documents).
 
 ## 4. Exit criteria — tasks.md
 
@@ -29,7 +29,7 @@
 - [ ] The Final Verification Checklist copies all acceptance criteria from `requirements.md`, without reinterpreting them; base-on IDs in the scope slice one ID per line, without copying criteria from the base-on.
 - [ ] Tasks are ordered by the correct dependencies (see `references/task-sequencing.md`).
 - [ ] No task outside the scope of the approved `design.md`.
-- [ ] Spec touching several projects: every subtask has a `[{project}]` label.
+- [ ] `projects` matches `design.md`; a spec touching several projects has a `[{project}]` label on every subtask.
 
 ## 5. Spec drafting — operation checklist
 

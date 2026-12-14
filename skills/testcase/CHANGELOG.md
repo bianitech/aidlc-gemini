@@ -2,6 +2,12 @@
 
 Records notable changes to the `aidlc-testcase` skill, starting from the current version (`version` in the `SKILL.md` frontmatter). Format based on [Keep a Changelog](https://keepachangelog.com/), versioning per [Semantic Versioning](https://semver.org/).
 
+## [6.0.1]
+
+### Removed
+
+- **Dropped handling of `ref_*.md` pointer files** (`SKILL.md`): `develop` 10.0.0 no longer has pointer files.
+
 ## [6.0.0]
 
 ### Changed

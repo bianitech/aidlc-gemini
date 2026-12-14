@@ -37,13 +37,13 @@ The AI always reads `overview.md` + `product.md`; when writing/changing code it 
 ### Spec (feature-level)
 
 ```
-docs/specs/{spec}/details/{detail}/   (= detail_dir; detail = {project}[_{subspec}])
+docs/specs/{spec}/details/{detail}/   (= detail_dir; naming rules in shared/conventions.md)
 ├── requirements.md   # What & why
 ├── design.md         # How
 └── tasks.md          # Implementation order
 ```
 
-A document (spec set, plan, CR, fixbug) touching several projects is still one document, placed in the main project's detail; each other project has a pointer file `details/{project}[_{subspec}]/ref_{file}` (same subspec as the main document) so the scope is visible from the directory. Details: `shared/conventions.md` § Cross-project documents.
+A document (spec set, plan, CR, fixbug) touching several projects is still one document; the affected projects are declared in the `projects` frontmatter field (not in the directory name). Details: `shared/conventions.md` § Cross-project documents.
 
 ### Implementation
 

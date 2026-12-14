@@ -350,7 +350,7 @@ project-root/
     │       ├── testcases/                 # testcase
     │       │   └── {name}.md              # Excel export: {name}-{version}.xlsx
     │       └── details/
-    │           └── {project}[_{subspec}]/ # detail
+    │           └── {detail}/              # detail
     │               ├── requirements.md    # develop (spec flow)
     │               ├── design.md          # equivalent to DD
     │               ├── tasks.md
@@ -399,7 +399,7 @@ project-root/
 
 **Spec:**
 
-- Each feature is one spec. SRS / BD are shared by all teams; requirements / design / tasks are split by **detail** (`{project}` or `{project}_{subspec}`, e.g. `dashboard`, `ft-js`, `lambdas_report`). `{project}` matches the `steerings/{project}/` directory name so the agent reads the right steering; add `_{subspec}` only when one project is split into several detail sets.
+- Each feature is one spec. SRS / BD are shared by all teams; requirements / design / tasks are split by **detail** (e.g. `dashboard`, `ft-js`, `lambdas_report`). The name is only for browsing directories: a document's projects are declared in the `projects` frontmatter field (matching the `steerings/{project}/` directory names), which the agent uses to read the right steering. Naming: `{project}` (1 project), `{group}` (a group of projects), `{spec}` (all projects); add `_{subspec}` when the detail covers only part of the spec.
 - No spec named: the agent finds a matching spec; if none, it creates a new spec and reports the name.
 - No detail named: if the spec has one detail it is used; if several, the agent asks; if none yet, the agent proposes a name for you to confirm.
 

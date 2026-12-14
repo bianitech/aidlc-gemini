@@ -2,6 +2,7 @@
 name: fixbug-{bug-name, kebab-case}
 version: 1.0.0
 description: {One-sentence summary of what this bug is — main symptom}
+projects: [{project}]
 author: {username}
 created-at: {YYYY-MM-DD}
 reviewer:

@@ -2,6 +2,7 @@
 name: cr-{cr-name, kebab-case}
 version: 1.0.0
 description: {One-sentence summary of what this change is and why}
+projects: [{project}]
 author: {username}
 created-at: {YYYY-MM-DD}
 reviewer:

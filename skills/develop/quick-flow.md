@@ -44,7 +44,7 @@ Before drafting, read the perspective of the flow being run (if present): `{pers
 
 Fill in the template matching the flow completely. Do not leave placeholders unfilled.
 
-Plan changing code in several projects → follow `shared/conventions.md` § Cross-project documents: one plan file in the main project's detail, a `[{project}]` label on each step, `pointers` in the frontmatter, create pointer files in the same pass.
+Declare `projects` in the frontmatter (`shared/conventions.md` § Cross-project documents). Plan touching several projects → one plan file, a `[{project}]` label on each step.
 
 Before presenting to the user, check the plan file against `references/plan-quality-checklist.md` yourself in the same session — do not spawn a sub-agent (plan files are small and run often). If any item does not pass — fix the plan file first, do not present it until it is clean.
 
@@ -83,6 +83,7 @@ After all steps are done, before reporting completion:
 1. Review each step in the plan — confirm it was implemented correctly.
 2. Run the final verify command if the plan specifies one (lint, test, build).
 3. If there is any deviation from the approved plan → notify the user before closing the task.
+4. **Move status:** every step in the plan is `[x]` and the verify command passes → set `status: implemented` in the plan file's frontmatter (do not bump `version`). Steps still open or verify not passing → leave `status` unchanged.
 
 ---
 
@@ -90,7 +91,7 @@ After all steps are done, before reporting completion:
 
 A short report, once at the end of the run — after Q4, or after Q2 if the user has not yet allowed implementation:
 
-1. The plan file, pointer files created/edited/deleted (if any) and the code files edited.
+1. The plan file and the code files edited.
 2. Verify results from Q4 (lint, test, build); deviations from the approved plan (if any).
 3. Suggested next steps (if the skill is available in the project), listing only steps not yet done:
    - Review with `aidlc:review` in a **new session** for an independent check.
@@ -104,5 +105,5 @@ Use when `fixbug_{bug}.md` / `cr_{cr}.md` / `plan_{plan}.md` already exists and 
 
 1. **Read the current plan file** — the steps already `[x]`, `Notes`, `status`.
 2. **Check the threshold** — the change touches § New feature classification criteria (SKILL.md), or the CR exceeds ~30% of existing feature logic (excluding test code) → stop, ask whether to switch to Spec Flow.
-3. **Edit the plan** — affected steps already `[x]` → untick them, record the reason in `Notes`. Bump `version` per `references/output-conventions.md` §2; set `status` back to `draft`. Cross-project plan, or a change that makes the plan touch more/fewer projects → sync pointer files (`shared/conventions.md` § Cross-project documents, step 5).
+3. **Edit the plan** — affected steps already `[x]` → untick them, record the reason in `Notes`. Bump `version` per `references/output-conventions.md` §2; set `status` back to `draft`. A change that makes the plan touch more/fewer projects → fix `projects` and the `[{project}]` labels to match.
 4. **Continue the general process** — self-review as in Q1 → Q2 (approval gate) → Q3 from the first unticked step → Q4 → Q5.

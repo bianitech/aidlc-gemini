@@ -18,9 +18,8 @@ Each implementation set (detail) of a spec lives in:
 ### Spec and detail names
 
 - `{spec}`: lowercase, hyphenated (`user-auth`, `article-management`), matching the names in the existing `{specs_dir}/`.
-- `{detail}`: `{project}` or `{project}_{subspec}` (`web-admin`, `android-app`, `api_comment`).
-- How to determine them: `shared/conventions.md` § Determine `{spec}` / § Determine `{detail}`.
-- Spec changing code in several projects: one 3-file set in the main project's detail, pointer files in the other projects — `shared/conventions.md` § Cross-project documents. The list of affected projects is finalized in `design.md` (`pointers` field, create pointer files in the same step); `tasks.md` labels each subtask with `[{project}]`.
+- How to determine and name `{spec}` / `{detail}`: `shared/conventions.md` § Determine `{spec}` / § Determine `{detail}`.
+- Every file declares `projects` in its frontmatter; a spec touching several projects is still one 3-file set, `tasks.md` labels each subtask with `[{project}]` — `shared/conventions.md` § Cross-project documents.
 
 ---
 
@@ -101,8 +100,8 @@ Use this phase when the goal is to **execute** the checklist, not to draft a spe
 ### B1. Establish context
 
 1. Identify the workspace root.
-2. Read steering per `shared/conventions.md` § Read steering (`overview.md` + `product.md`, then the files the Steering Map points to when they match — when writing code always read `tech.md` and `structure.md`) **before** writing code. Steering is the authoritative source for stack, layout, and conventions.
-3. Open `{detail_dir}/`; determine `{spec}` / `{detail}` per `shared/conventions.md` if missing.
+2. Open `{detail_dir}/`; determine `{spec}` / `{detail}` per `shared/conventions.md` if missing.
+3. Read steering per `shared/conventions.md` § Read steering (`overview.md` + the `product.md` of the projects in `projects`, then the files the Steering Map points to when they match — when writing code always read `tech.md` and `structure.md`) **before** writing code. Steering is the authoritative source for stack, layout, and conventions.
 4. If the spec requires breaking steering, or steering/spec conflict, stop and ask before modifying code.
 
 ### B2. Read the spec (in order)
@@ -132,6 +131,7 @@ Use this phase when the goal is to **execute** the checklist, not to draft a spe
 
 - After substantive edits, run the usual lint/test per steering; fix errors caused by this change.
 - Do not expand scope beyond the spec unless the user asks.
+- **Move status:** every task in `tasks.md` is `[x]` and lint/test pass → set `status: implemented` in the frontmatter of `requirements.md`, `design.md` and `tasks.md` (do not bump `version`). Tasks still open or lint/test not passing → leave `status` unchanged.
 - → § Report results.
 
 ---
@@ -145,7 +145,7 @@ Use when `requirements.md` / `design.md` / `tasks.md` already exist and the user
 3. **Edit the earliest file touched** — perspective and quality standards as in Phase A for that file.
    - Keep `Requirement N` / `N.M`, `GBR-XXX` numbers unchanged; new items continue the numbering; removed items keep their number, marked `[REMOVED] — {reason}`, without renumbering the items after them.
    - Bump `version` per `references/output-conventions.md` §2; set `status` back to `draft`.
-4. **Propagate to later files** — any part of `design.md` / `tasks.md` that points to a changed item → edit that part; that file also gets a version bump and goes back to `draft`. Affected tasks already `[x]` → untick them and add the note `Needs redo — {change}`. Later files not touched → leave unchanged. A change that makes the spec touch more/fewer projects → sync pointer files (`shared/conventions.md` § Cross-project documents, step 5).
+4. **Propagate to later files** — any part of `design.md` / `tasks.md` that points to a changed item → edit that part; that file also gets a version bump and goes back to `draft`. Affected tasks already `[x]` → untick them and add the note `Needs redo — {change}`. Later files not touched → leave unchanged. A change that makes the spec touch more/fewer projects → update `projects` in the existing files of the spec set and the `[{project}]` labels to match; a file whose only change is `projects` (no content edit) does not need its `status` moved back to `draft` (only content edits move it to `draft` for re-review).
 5. **Gate** — present each edited file in turn (only the changed parts), stopping at the gate as in Phase A; run the Phase A quality gate on the edited parts.
 6. **In the middle of Phase B** (code half done) and the user changes the requirements → stop coding, run this mode, pass the gate, then resume Phase B from the first unticked task.
 
@@ -157,7 +157,7 @@ Finish with § Report results.
 
 A short report, once at the end of the run — after the run's final gate (Phase A, Update mode) or after Phase B — B5:
 
-1. Files created/edited with their `status`; pointer files created/edited/deleted (if any). Update mode: new version, later files moved back to `draft`, tasks unticked.
+1. Files created/edited with their `status`. Update mode: new version, later files moved back to `draft`, tasks unticked.
 2. Phase B: tasks done / remaining, lint/test results, deviations from the spec (if any).
 3. Open Questions still open.
 4. Suggested next steps, listing only steps not yet done:

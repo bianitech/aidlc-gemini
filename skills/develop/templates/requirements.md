@@ -2,6 +2,7 @@
 name: requirements-{spec}-{detail}
 version: 1.0.0
 description: {One-sentence summary of what this feature does — do not repeat Introduction content}
+projects: [{project}]
 based-on: {Document path / URL}
 author: {username}
 created-at: {YYYY-MM-DD}
