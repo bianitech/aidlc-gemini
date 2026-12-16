@@ -1,6 +1,6 @@
 ---
 name: develop
-version: 10.0.0
+version: 11.0.0
 license: Apache-2.0
 author: TuyenNV <tuyennv.se@gmail.com>
 description: >-
@@ -25,21 +25,7 @@ Solution: establish **steering** (project-wide conventions) and **spec** (per-fe
 steering → requirements → design → tasks → implementation
 ```
 
-```
-{steering_dir}/                # System / project-level contract
-├── overview.md                # Big picture: projects and relationships (< 100 lines)
-└── {project}/                 # = {project_steering_dir}
-    ├── product.md             # Entry point: domain & business + steering map
-    ├── tech.md                # Tech stack & coding standards
-    ├── structure.md           # Architecture & directory structure
-    └── details/               # Optional: steering for specific cases
-
-{spec_dir}/                    # One feature (shared SRS/BD — skill spec)
-└── details/{detail}/          # = {detail_dir}: one implementation set (per project / phase)
-    ├── requirements.md        # What & why
-    ├── design.md              # How (equivalent to TDD / Detailed Design)
-    └── tasks.md               # In what order
-```
+Steering and spec directory structure: `shared/conventions.md` § Steering directory structure, § Spec directory structure.
 
 ---
 
@@ -117,22 +103,9 @@ When the brief lacks minimum context — main persona/actor, related stack/compo
 
 Read related files/modules before drafting a spec/plan or writing code:
 
-0. **Read steering first** per `shared/conventions.md` § Read steering — mandatory for every flow, including light change, following a mockup or Vibe code. Do not judge the request as "small" to skip it: steering guides analysis and the solution, not only coding.
+0. **Read steering first** per `shared/conventions.md` § Read steering — every flow, including Vibe code.
 1. Identify files/modules that will be modified or extended (based on the request and steering) — and at the same time estimate the **actual impact scope** (number of files, diff — excluding test files/code; whether DB/API/business flow/cross-module is touched) to classify the flow. Quick Flow: exploration focus depends on the provisional sub-flow — § Quick Flow by sub-flow.
-2. Read existing interfaces, exports, patterns, conventions — do not assume structure from the brief or steering alone.
-3. Note surprises (naming, patterns, dependencies) that may affect requirements or design.
-4. If a contradiction with the brief or steering is found, stop and ask the user before continuing.
-
-> **Tip — tool order:** Read only, no edits. Use in priority order, stop once there is enough context:
->
-> ```
-> find / ls   → Understand the related directory structure
-> grep        → Find symbols, patterns, usage locations
-> Read        → Read specific files (only the needed parts)
-> ```
->
-> - Use `grep` to narrow down related files first, then `Read` — do not read the entire codebase.
-> - Long files: read only the relevant part using `offset` + `limit` to save tokens.
+2. Existing code contradicts the brief or steering → stop and ask the user before continuing.
 
 > **Depth:** Vibe code — just enough to confirm all "Light change criteria" are met. Quick Flow — enough to fill the plan file accurately and check the escalation threshold. Spec Flow — overview before `requirements.md` (understand scope); more detailed before `design.md` (understand interfaces/patterns); comprehensive before Phase B implementation.
 
@@ -201,7 +174,7 @@ Read the flow file of the confirmed flow (table in step 1) and follow it up to t
 
 Applies when § Decision tree confirms a light change. Do not create a plan/spec file.
 
-1. **Edit code** — per steering (read in step 2 Explore context; if not read yet, read it now, before choosing a solution) and `references/code-criteria.md`.
+1. **Edit code** — per steering and `references/code-criteria.md`.
 2. **Check** — run the related lint/test using the commands in steering (`tech.md`), if the repo has them.
 3. **Report to the user** — 2–3 lines: files edited, what changed, lint/test results.
 
@@ -297,8 +270,6 @@ Follow all principles in `references/writing-principles.md`.
 **References:**
 - `references/output-conventions.md` — frontmatter, versioning
 - `references/requirements-criteria.md` — criteria for writing User Stories, acceptance criteria, and edge case suggestions
-- `references/task-sequencing.md` — task group ordering by project type
-- `references/design-criteria.md` — criteria for drafting `design.md`
 - `references/code-criteria.md` — criteria for writing and reviewing code
 - `references/plan-quality-checklist.md` — self-review for Quick Flow plan files
 - `references/cross-model-review.md` — cross-model gate process

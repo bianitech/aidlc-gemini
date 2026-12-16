@@ -1,5 +1,20 @@
 # Changelog
 
+## [6.0.0]
+
+### Changed
+
+- **BREAKING — The SRS flow now has 4 steps** (`srs-flow.md`, `SKILL.md`, `README.md`, `references/br-fr-guidelines.md`): Brainstorm (STEP 1) and Outline (STEP 2) are merged into STEP 1 "Analysis & requirement grouping", which only locks the required results (actors/glossary, marking `[ASSUMPTION]`/`[PROVISIONAL]`/`Missing - OI-###` with an OQ, grouping requirements before writing BRs) without forcing each reasoning step. Generate → STEP 2, Verify → STEP 3; the SRS approval gate is GATE 3.
+- **BREAKING — The BD flow now has 3 steps** (`bd-flow.md`, `SKILL.md`, `README.md`): removed STEP 1 Brainstorm; Generate → STEP 1, Verify → STEP 2; the BD approval gate is GATE 2.
+- **Leaner SRS guardrails** (`srs-flow.md`): Red Flags (~45 items) replaced by § Mandatory rules (process + file & ID); content already covered by § Quality checklist and `br-fr-guidelines.md` §6 is not repeated. Added to the checklist/conversion table the points not yet covered: Validation not empty when a field has a range, do not rename keywords in Definitions, platform difference, wireframe elements not yet implemented. Shortened "8 steps for writing a requirement from source code" to one paragraph.
+- **NFRs are written only when the input requires them** (`srs-flow.md` Section 5): each NFR has a metric, a measurement context and a verification method; no NFRs are added on your own based on the domain.
+
+### Removed
+
+- **BREAKING — Domain knowledge and `[DOMAIN-DEFAULT]` injection** (`references/domains/*`, checklist #23): no longer detects the domain and inserts default BRs/NFRs the customer did not request.
+- **BREAKING — `references/srs-extended-flows/elicit-flow.md`, `nfr-flow.md`, `data-model-flow.md`:** internal analysis guides; the parts that are a contract (uncertainty marking, NFR requirements) moved into `srs-flow.md`.
+- **Anti-rationalization, Anti-slop, Flow Coherence Audit, BD Red Flags** (`srs-flow.md`, `bd-flow.md`): duplicated the checklist; anti-slop condensed into checklist #24.
+
 ## [5.5.0]
 
 ### Added

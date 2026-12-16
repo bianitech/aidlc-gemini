@@ -4,19 +4,9 @@
 
 ## Scope
 
-Steering files capture cross-feature knowledge that guides AI behavior. One documentation set can serve several projects, so steering has two tiers:
+Steering files capture cross-feature knowledge that guides AI behavior. The two-tier structure (`overview.md` + `{project}/`) and how the agent reads steering: `shared/conventions.md` § Steering directory structure, § Read steering.
 
-```
-{steering_dir}/
-├── overview.md        # Whole system — under 100 lines
-└── {project}/         # = {project_steering_dir}, one directory per project
-    ├── product.md     # Entry point: domain & business knowledge + steering map (Section 0)
-    ├── tech.md        # Tech stack & coding standards — read when needed
-    ├── structure.md   # Architecture & directory structure — read when needed
-    └── details/       # Optional: steering for specific cases (§ Detailed steering) — read when needed
-```
-
-**The entry point is `product.md`:** `tech.md`, `structure.md` and `details/` are parts split out from `product.md`. The agent always reads `overview.md` + `product.md`; other files are read only when the current work matches the "When to read" column in `product.md` Section 0 (Steering Map). This table must list every steering file of the project.
+**The entry point is `product.md`:** `tech.md`, `structure.md` and `details/` are parts split out from `product.md`. The Steering Map (`product.md` Section 0) must list every steering file of the project.
 
 **Content scope:** True for every project (or describes relationships between projects) → `overview.md`. True for only one project → `{project}/`. Do not copy the same content into several `{project}/` — if several projects share it, lift it to `overview.md` as a single line.
 
@@ -131,7 +121,7 @@ A step that has cases to split out per § Detailed steering → create the `deta
 
 **Template:** `templates/tech.md` — the single source of truth for section structure and per-section instructions.
 
-**Quality standards:** Examples must be generic patterns, not a feature's design. Forbidden patterns must be specific — not abstract principles.
+**Quality standards:** Only record **project-specific** conventions — taken from code, config, lint rules, or team decisions; do not copy generic best practices the AI already knows (clean code, OWASP, async/await…). Examples must be generic patterns, not a feature's design. Forbidden patterns must be specific — not abstract principles.
 
 ---
 

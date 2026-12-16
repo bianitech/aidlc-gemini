@@ -40,6 +40,7 @@
 
 ## 5. Specific checklist — tech.md
 
+- [ ] Contains only project-specific conventions — no generic best practices copied in (clean code, OWASP, async/await…)
 - [ ] All code examples (including `details/code-examples.md`) are generic patterns, not the design of 1 specific feature
 - [ ] Forbidden patterns do not conflict with Coding Standards
 - [ ] Approved Libraries do not list multiple choices for the same purpose

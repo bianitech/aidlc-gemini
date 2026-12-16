@@ -73,7 +73,7 @@ Each implementation set (detail) of a spec lives in:
 
 **Input:** Approved `requirements.md` + the base-on parts in the scope slice (if any) + steering files. For the detailed reading order, see the blockquote at the top of `templates/design.md`.
 
-**Quality standards:** Apply `references/design-criteria.md` while drafting — every technical decision traces to a requirement, interface contracts are explicit, and the error/security/logging strategy is clearly defined before moving to code.
+**Quality standards:** Every technical decision traces to a requirement; whatever the code phase must not decide on its own (contracts between components, errors, security, logging, migration/compatibility) must be settled in the corresponding sections of the template.
 
 ---
 
@@ -85,7 +85,7 @@ Each implementation set (detail) of a spec lives in:
 
 **Viewpoint and readers:** Written from the viewpoint of a tech lead assigning work. Primary readers: the AI agent / dev executing — used to do each task in order and know when it is done. They have no context from the drafting session; only steering, `requirements.md`, `design.md`.
 
-**Template:** `templates/tasks.md` — the single source of truth for section structure and per-section instructions. See `references/task-sequencing.md` to choose the task group ordering that fits the project type.
+**Template:** `templates/tasks.md` — the single source of truth for section structure and per-section instructions.
 
 **Input:** Approved `requirements.md` + approved `design.md`. Scale Small with design skipped (user confirmed) → only an approved `requirements.md` is needed; record in the Meta of `tasks.md`: `Design: skipped — user confirmed (Scale Small)`.
 
@@ -101,7 +101,7 @@ Use this phase when the goal is to **execute** the checklist, not to draft a spe
 
 1. Identify the workspace root.
 2. Open `{detail_dir}/`; determine `{spec}` / `{detail}` per `shared/conventions.md` if missing.
-3. Read steering per `shared/conventions.md` § Read steering (`overview.md` + the `product.md` of the projects in `projects`, then the files the Steering Map points to when they match — when writing code always read `tech.md` and `structure.md`) **before** writing code. Steering is the authoritative source for stack, layout, and conventions.
+3. Read the steering of the projects in `projects` per `shared/conventions.md` § Read steering **before** writing code.
 4. If the spec requires breaking steering, or steering/spec conflict, stop and ask before modifying code.
 
 ### B2. Read the spec (in order)
@@ -112,7 +112,7 @@ Use this phase when the goal is to **execute** the checklist, not to draft a spe
 
 ### B3. Execute
 
-> **Before writing code:** read `references/code-criteria.md` and code to those criteria from the start (conventions, within spec scope, no hardcoding, logging/security per design) — do not code freely and then fix things in B4.
+> **Before writing code:** read `references/code-criteria.md` and code to those criteria from the start (follow steering, within spec scope, follow design) — do not code freely and then fix things in B4.
 
 - Follow `tasks.md` from top to bottom; reorder only when a dependency requires it — state the reason.
 - Minimal, in-scope changes; follow `_Requirements:_` / `_Design:_` on the task when present.

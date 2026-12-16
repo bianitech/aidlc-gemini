@@ -36,12 +36,12 @@ Combine multiple methods with `+`, for example: `EP+BVA`, `ST+EG`.
 
 ### Priority
 
-| Level | Meaning | Target Ratio |
-|-----|----------|-----------------|
-| **P0** | Blocking — Core function; unusable = system stops working | 10–15% |
-| **P1** | Critical — Main function, affects the business flow | 30–40% |
-| **P2** | Major — Secondary function, does not affect the main flow | 30–40% |
-| **P3** | Minor — UX, edge cases, UI issues | 10–15% |
+| Level | Meaning |
+|-----|----------|
+| **P0** | Blocking — Core function; unusable = system stops working |
+| **P1** | Critical — Main function, affects the business flow |
+| **P2** | Major — Secondary function, does not affect the main flow |
+| **P3** | Minor — UX, edge cases, UI issues |
 
 ### Status
 
@@ -57,7 +57,7 @@ Combine multiple methods with `+`, for example: `EP+BVA`, `ST+EG`.
 
 ## Test Coverage Strategy
 
-{Coverage areas, methods used, priority distribution plan}
+{Coverage areas, methods used, skipped groups and reasons}
 
 ## Test Cases
 

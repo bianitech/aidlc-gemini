@@ -405,30 +405,16 @@ Test files (Dart):       [name]_test.dart         user_repository_test.dart
 
 ## 7. Configuration & Environments `[REQUIRED]`
 
-```
-project-root/
-├── .env                    # Local values — DO NOT commit
-├── .env.example            # Template — MUST commit, update when adding vars
-└── .env.test               # Test env — can commit (no secrets)
-```
+<!--
+Record how the project manages config: which env files are committed, the profiles/environments, where config is read in code (e.g. only via configService).
+Only record the project's actual decisions.
+-->
 
-| Profile       | Database      | Log Level | Notes             |
-| ------------- | ------------- | --------- | ----------------- |
-| `development` | Local DB      | `debug`   | Hot reload        |
-| `test`        | Test DB       | `error`   | No external calls |
-| `staging`     | Staging DB    | `info`    | Production-like   |
-| `production`  | Production DB | `warn`    | Secret manager    |
+| Profile | Database | Log Level | Notes |
+| ------- | -------- | --------- | ----- |
+|         |          |           |       |
 
-**Config access:**
-
-```typescript
-// ✅ Read via abstraction — do not read process.env directly in business code
-const dbUrl = configService.get<string>('database.url');           // NestJS
-const apiUrl = import.meta.env.VITE_API_URL;                       // Vite/React (API layer only)
-const apiUrl = const String.fromEnvironment('API_URL');            // Flutter
-
-// ❌ process.env.DATABASE_URL in service/component — only allowed in config files
-```
+**Config access:** <!-- e.g. "Env is read only in src/config/, business code uses ConfigService" -->
 
 ---
 
@@ -459,27 +445,12 @@ test/features/[feat]/domain/usecases/get_user_test.dart  ← Mirror lib/ structu
 ## 9. Logging & Monitoring `[REQUIRED]`
 
 <!--
-Adjust per project type. Backend/API needs request tracing; frontend/mobile/desktop needs screen/action context, crash reporting or appropriate telemetry.
+Record the project's logger, log format, required fields (e.g. requestId, screen/action context) and where logs/crash reports are sent.
+Only record actual decisions; do not copy generic logging principles.
 -->
 
-```json
-{
-  "timestamp": "2024-01-01T00:00:00.000Z",
-  "level": "info",
-  "message": "Order created",
-  "context": "OrderService",
-  "requestId": "uuid",
-  "userId": "uuid",
-  "meta": {}
-}
 ```
-
-- Backend/API: each HTTP request must have `requestId` (UUID) at entry, passed through entire lifecycle; response header `X-Request-Id`
-- Frontend/mobile/desktop: logs must have screen/route/action context and correlation id when calling backend
-- Background jobs/workers: logs must have job id, queue/topic, retry count, and correlation id if available
-
-```
-Development:  stdout / console
+Development:  [stdout / console]
 Production:   [CloudWatch | Datadog | ELK | Firebase Crashlytics | Sentry]
 ```
 
@@ -541,30 +512,9 @@ Checklist must be in plain text, not comments.
 - [ ] 3. Create barrel file / module definition
 - [ ] 4. Follow "Scaffold new feature" checklist for the first item
 
-### Refactor
-
-- [ ] 1. Ensure tests cover code about to be refactored
-- [ ] 2. Refactor in small steps — not many files at once
-- [ ] 3. Run tests after each step
-- [ ] 4. Update this file if structure changes
-- [ ] 5. Check import rules after refactoring (Section 5)
-
 ---
 
-## 11. Quick Reference `[OPTIONAL]`
-
-| I want to...              | What to do                                |
-| ------------------------- | ----------------------------------------- |
-| Add a new feature         | Use Section 10 to scaffold; follow `tasks.md` to implement |
-| Know where to put file X  | Section 6 File Placement Rules            |
-| Import from another module| Section 5 Dependency Matrix               |
-| Add an env var            | Add to `.env.example` + tech.md           |
-| Add a DB table/column     | Migration in `database/migrations/`       |
-| Debug a request           | Find `X-Request-Id` in response header    |
-
----
-
-## 12. Open Questions `[REQUIRED]`
+## 11. Open Questions `[REQUIRED]`
 
 <!--
 Questions needing user confirmation before considering structure.md as approved.

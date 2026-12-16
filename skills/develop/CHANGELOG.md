@@ -2,6 +2,24 @@
 
 Records notable changes to the `aidlc-develop` skill (before 5.0.0: `aidlc-workflow`), starting from the current version (`version` in `SKILL.md` frontmatter). Format based on [Keep a Changelog](https://keepachangelog.com/), versioning follows [Semantic Versioning](https://semver.org/).
 
+## [11.0.0]
+
+### Changed
+
+- **BREAKING — The `tech.md` template keeps only project-specific conventions** (`templates/tech.md`, `steering-flow.md`, `references/steering-quality-checklist.md`): removed all prefilled generic best practices (error handling, logging, async, type safety, comment rules, common forbidden patterns, security, Definition of Done, mock rules). Section numbers and names are unchanged; each section guides recording the project's actual conventions. New steering no longer copies knowledge the AI already has into the context of every session.
+- **Leaner `structure.md` template** (`templates/structure.md`): Section 7 (Config) and 9 (Logging) drop prefilled generic content; removed the "Refactor" checklist and Section 11 Quick Reference; Open Questions becomes Section 11.
+- **`references/code-criteria.md` keeps only criteria tied to steering/spec/design** (follow steering, stay within spec scope, follow design); removed clean code, hardcoding, version pinning, basic security.
+- **`references/writing-principles.md` trimmed to AIDLC-specific conventions** (point to instead of copying, logical flow, fact vs inference, precision, IT terms, avoid academic words, one concept one name).
+- **Less duplicated content** (`SKILL.md`, `steering-flow.md`, `spec-flow.md`): the steering/spec directory trees and the steering reading rule only point to `shared/conventions.md`; removed the "Tip — tool order" and the generic exploration steps in § Explore context.
+
+### Added
+
+- **`templates/design.md` takes over the still-valuable parts of `design-criteria.md`:** Section 6 records idempotency/race conditions when there is retry or concurrent processing; Section 7 adds a Logging item; Section 2 adds a Compatibility row.
+
+### Removed
+
+- **BREAKING — `references/design-criteria.md`, `references/task-sequencing.md`:** generic design/task-ordering knowledge; references in `spec-flow.md`, `templates/tasks.md`, `references/spec-quality-checklist.md` removed.
+
 ## [10.0.0]
 
 ### Changed

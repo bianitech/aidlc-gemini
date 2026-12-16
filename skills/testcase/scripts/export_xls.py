@@ -330,7 +330,7 @@ def parse_test_cases(content: str, forced_group: str = None) -> list[dict]:
         r'- \*\*Test Steps:\*\*\n(.*?)'
         r'- \*\*Test Data:\*\* ([^\n]+?)\n'
         r'- \*\*Expected Results:\*\*\n(.*?)'
-        r'- \*\*Notes:\*\* ([^\n]+?)\n'
+        r'- \*\*Notes:\*\*[ \t]*([^\n]*?)\n'
         r'- \*\*Status:\*\* ([^\n]+?)\n'
         r'- \*\*Actual Result:\*\*([^\n]*?)\n'
         r'- \*\*Tester:\*\*([^\n]*?)(?=\n\n|\n###|\Z)',

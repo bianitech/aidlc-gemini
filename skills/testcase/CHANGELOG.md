@@ -2,6 +2,27 @@
 
 Records notable changes to the `aidlc-testcase` skill, starting from the current version (`version` in the `SKILL.md` frontmatter). Format based on [Keep a Changelog](https://keepachangelog.com/), versioning per [Semantic Versioning](https://semver.org/).
 
+## [7.0.0]
+
+### Added
+
+- **`scripts/validate_testcase.py`** (`SKILL.md` step 6, `references/quality-gate.md`): checks the test case file with the same parser as `export_xls.py` — wrongly formatted TCs (that the export would lose), duplicate IDs, invalid Test Type/Status, missing Requirement, Test Data still containing placeholders, number of Steps ≠ Expected Results, Categories with only 1 case; prints the TC count per priority and the next ID of each module. Comes with `scripts/test_validate_testcase.py`.
+
+### Changed
+
+- **BREAKING — Step 2 only locks the output structure** (`SKILL.md`): keeps the 8-group order and the granularity rules (1 case / element × state, 1 case / invalid class, boundaries min-1/max+1 vs min/max); drops the sequential EP→BVA→ST→EG process and the method roles table.
+- **BREAKING — No longer enforces a priority distribution ratio** (`SKILL.md` step 3, U.3, `references/test-priority.md`, `references/quality-gate.md`, `templates/test.md`, `README.md`): priority is assigned by actual risk, not adjusted to match P0 10–15%…
+- **Deduplication** (`SKILL.md` step 4): per `deduplication-rules.md`; the 3 overlap areas are now only hints, dropped "do not scan everything".
+- **Writing rules** (`SKILL.md` § Test Case Contract): points to `references/writing-principles.md`, no longer repeats it.
+
+### Fixed
+
+- **Excel export swallowed the next TC when `Notes` was empty** (`scripts/export_xls.py`, `scripts/export_xls_with_template.py`): the regex required Notes to have content, so a TC with an empty `- **Notes:**` was merged with the following TC. Empty Notes now parse correctly.
+
+### Removed
+
+- **BREAKING — Generic case suggestion files** (`references/test-design-methods.md`, `boundary-cases.md`, `invalid-cases.md`, `abnormal-cases.md`, `navigation-cases.md`, `permission-cases.md`, `performance-cases.md`, `security-cases.md`, `impact-cases.md`): common QA knowledge.
+
 ## [6.0.1]
 
 ### Removed

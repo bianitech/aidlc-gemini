@@ -2,6 +2,16 @@
 
 Records notable changes to the `aidlc-retro` skill. The format is based on [Keep a Changelog](https://keepachangelog.com/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [2.0.0]
+
+### Added
+
+- **Prune perspective mode** (`SKILL.md` § Prune perspective): on user request (e.g. after upgrading the model), go through each "AI mistake to avoid" item in the perspective and propose keep/delete; only delete the items the user confirms.
+
+### Changed
+
+- **BREAKING — Write threshold for perspective** (`SKILL.md` steps 3, 6, 7): project conventions/facts stated by the user → write immediately; lessons of the recurring-AI-mistake kind → only write once there are 3 occurrences (new action `wait`, the issue keeps `status: new` to accumulate).
+
 ## [1.1.0]
 
 ### Added

@@ -1,6 +1,6 @@
 ---
 name: spec
-version: 5.5.1
+version: 6.0.0
 license: Apache-2.0
 author: TuyenNV <tuyennv.se@gmail.com>
 description: >-
@@ -57,11 +57,11 @@ SRS → BD flow: tell the user in one line before starting — _"There is no SRS
 
 ## 1. Run the flow
 
-Read the corresponding flow file and follow it up to the user-approval GATE (SRS: GATE 4 · BD: GATE 3 · Edit Mode: GATE Edit). The flow file picks Create or Edit Mode by itself based on the existing files.
+Read the corresponding flow file and follow it up to the user-approval GATE (SRS: GATE 3 · BD: GATE 2 · Edit Mode: GATE Edit). The flow file picks Create or Edit Mode by itself based on the existing files.
 
 ## 2. SRS → BD
 
-Applies only to the SRS → BD flow. After the user approves the SRS (GATE 4) → run `./bd-flow.md` from STEP 0. Not approved → do not start the BD (the BD is based on the finalized SRS).
+Applies only to the SRS → BD flow. After the user approves the SRS (GATE 3) → run `./bd-flow.md` from STEP 0. Not approved → do not start the BD (the BD is based on the finalized SRS).
 
 ---
 

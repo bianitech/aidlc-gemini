@@ -1,6 +1,6 @@
 ---
 name: retro
-version: 1.1.1
+version: 2.0.0
 license: Apache-2.0
 author: TuyenNV <tuyennv.se@gmail.com>
 description: >-
@@ -11,18 +11,19 @@ description: >-
 
 ## When to use
 
-Writes a retro log when the user corrects, criticizes, or asks to redo output (documents or code) produced by an aidlc skill (called automatically by the Stop hook, without asking the user); when the user calls /aidlc:retro, it moves lessons from the retro log into the project's perspective files and writes feedback for the plugin owner. Keywords: "retro", "aidlc retro", "tổng hợp retro", "cập nhật perspective từ retro", "rút kinh nghiệm", "ghi retro", "feedback cho skill".
+Writes a retro log when the user corrects, criticizes, or asks to redo output (documents or code) produced by an aidlc skill (called automatically by the Stop hook, without asking the user); when the user calls /aidlc:retro, it moves lessons from the retro log into the project's perspective files and writes feedback for the plugin owner. Keywords: "retro", "aidlc retro", "tổng hợp retro", "cập nhật perspective từ retro", "rút kinh nghiệm", "ghi retro", "feedback cho skill", "dọn perspective".
 
 ## Path variables
 
 Read `../../shared/conventions.md` (relative to this skill's directory) first. This skill uses `{retro_dir}` and `{perspective_dir}`.
 
-## Two modes
+## Three modes
 
 | Mode | Triggered by | What it does |
 |------|--------------|--------------|
 | **Log** | Called automatically by the Stop hook, or the user says "ghi retro" | Follow `references/log.md` |
-| **Reflect** | The user calls `/aidlc:retro` (any retro request other than "ghi retro") | Follow the process below |
+| **Reflect** | The user calls `/aidlc:retro` (any retro request other than "ghi retro" and "dọn" (prune)) | Follow the process below |
+| **Prune** | The user asks to prune the perspective (e.g. after upgrading the model) | Follow § Prune perspective |
 
 ---
 
@@ -56,11 +57,19 @@ Merge lessons with the same `target` and the same idea (including from multiple 
 
 | Action | When |
 |--------|------|
-| `add` | The target file has no equivalent point yet |
+| `add` | The target file has no equivalent point yet, and the group meets the write threshold (below the table) |
+| `wait` | The write threshold is not met yet → do not write, let it accumulate for the next retro |
 | `exists` | The perspective already has an equivalent point → do not write |
 | `bump` | `feedback.md` already has an entry for the same skill and the same problem → only update **Source** and the count |
 | `conflict` | Contradicts an existing point in the perspective → do not write, ask the user in step 7 |
 | `skip` | `target: none` |
+
+**Write threshold for perspective** (`target: perspective:<file>`) — the perspective is a guardrail loaded into every skill run, so only write what is certainly useful:
+
+- The lesson is a **project convention or fact** that the user stated explicitly (terminology, level of detail, naming conventions, focus) → write it immediately.
+- The lesson is a **recurring AI mistake** (output wrong in this way, so avoid it) → only write it when the group has **3 occurrences** or more, counting issues still at `status: new` from previous retros. Not enough yet → `wait`.
+
+`target: feedback` has no threshold — the repeat count is already reflected in the entry's **Severity**.
 
 ### 4. Write perspective
 
@@ -93,8 +102,18 @@ In each log file, write the `root_cause`/`target` changed in step 2 and set `sta
 |--------|--------------------|
 | `add`, `exists`, `bump` | `status: applied`, `applied_to: <target file>` |
 | `skip` | `status: skipped` |
-| `conflict` | Keep `status: new` so it is handled again next time |
+| `conflict`, `wait` | Keep `status: new` so it is handled again next time |
 
 ### 7. Report
 
-Short report: the perspective files edited along with the lessons added, the number of new or updated feedback entries, the number of skipped issues, and a question for each `conflict` group.
+Short report: the perspective files edited along with the lessons added, the number of new or updated feedback entries, the number of `wait` groups (with their current count), the number of skipped issues, and a question for each `conflict` group.
+
+---
+
+## Prune perspective
+
+A new model often fixes the old model's mistakes on its own; outdated guardrails only dilute the context.
+
+1. Read the files in `{perspective_dir}/`. For each item of the **AI mistake to avoid** kind, propose `keep` or `delete` with a short reason (e.g. there are still new issues with the same idea in recent retro logs → keep). Items that are a project convention or fact → always keep, do not put them in the list.
+2. Present the list to the user. **Only delete the items the user confirms.**
+3. Report the files edited and the items deleted.

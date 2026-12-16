@@ -2,6 +2,16 @@
 
 Notable changes to the `aidlc-review` skill. Format based on [Keep a Changelog](https://keepachangelog.com/), versioned with [Semantic Versioning](https://semver.org/).
 
+## [9.0.0]
+
+### Changed
+
+- **Links to code computed with `os.path.relpath`** (`SKILL.md` § Output writing rules): replaces manual segment counting.
+
+### Removed
+
+- **BREAKING — Converting old-version reports on re-review** (`SKILL.md` step R.1): dropped the heading renaming (version < 6.0) and the finding format conversion (version < 3.0).
+
 ## [8.0.0]
 
 ### Changed

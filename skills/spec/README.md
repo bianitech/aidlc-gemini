@@ -15,8 +15,8 @@ A skill for creating technical specification documents (SRS and BD) for a specif
 ```
 spec/
 ├── SKILL.md                          # Orchestrator: routing SRS vs BD, shared conventions
-├── srs-flow.md                        # SRS workflow (STEP 0–3), quality gates, rules
-├── bd-flow.md                         # BD workflow (STEP 0–3), quality gates, rules
+├── srs-flow.md                        # SRS workflow (STEP 0–3), checklist, rules
+├── bd-flow.md                         # BD workflow (STEP 0–2), checklist
 ├── README.md                         # Skill description (this file)
 ├── templates/
 │   ├── SRS.md                        # SRS output template
@@ -24,22 +24,7 @@ spec/
 └── references/
     ├── br-fr-guidelines.md           # Definitions, writing rules, checklist for BR/FR
     ├── srs-examples.md               # Good/Bad examples for BR, FR, UI, NFR
-    ├── domains/                      # Domain knowledge files
-    │   ├── INDEX.md
-    │   ├── general.md
-    │   ├── finance.md
-    │   ├── healthcare.md
-    │   ├── retail.md
-    │   ├── education.md
-    │   ├── logistics.md
-    │   ├── agriculture.md
-    │   ├── automotive.md
-    │   ├── government.md
-    │   └── productivity.md
-    └── srs-extended-flows/           # Detailed flow files for the SRS
-        ├── elicit-flow.md            # Elicitation techniques + context ledger
-        ├── data-model-flow.md        # Detailed data modeling
-        ├── nfr-flow.md               # Writing detailed NFRs with metrics
+    └── srs-extended-flows/
         └── wireframe-marking-flow.md # Process for marking UI Component IDs on wireframes
 ```
 
@@ -65,18 +50,16 @@ Each flow picks Create or Edit Mode by itself based on the existing files.
 
 ### SRS mode (`srs-flow.md`)
 
-1. **STEP 0:** Receive input, determine context (screen name, domain, scope, context ledger) — per `srs-extended-flows/elicit-flow.md` Phase 1
-2. **STEP 1:** Brainstorm, clarify, consolidate requirements into groups — per `srs-extended-flows/elicit-flow.md` Phase 2
-3. **STEP 2:** Build the SRS outline and the traceability Customer Request → function in Scope → FR
-4. **STEP 3:** Generate the SRS from the template (mark wireframes in Section 3 if wireframe files exist)
-5. **STEP 4:** Verify against the quality checklist & present to the user for approval
+1. **STEP 0:** Receive input, determine context (screen name, scope, customer request, requirement candidates)
+2. **STEP 1:** Analyze & group requirements; mark unclear points in Open Questions
+3. **STEP 2:** Generate the SRS from the template (mark wireframes in Section 3 if wireframe files exist)
+4. **STEP 3:** Verify against the quality checklist & present to the user for approval
 
 ### BD mode (`bd-flow.md`)
 
 1. **STEP 0:** Read the SRS, determine the trigger for each conditional section
-2. **STEP 1:** Brainstorm & plan the BD (architecture, flow mapping, entity model)
-3. **STEP 2:** Generate the BD from the template
-4. **STEP 3:** Verify against the checklist & present to the user for approval
+2. **STEP 1:** Generate the BD from the template
+3. **STEP 2:** Verify against the checklist & present to the user for approval
 
 ## Wireframe support
 

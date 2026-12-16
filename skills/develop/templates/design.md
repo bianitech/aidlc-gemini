@@ -120,6 +120,8 @@ Location:  src/database/migrations/[timestamp]_[description].ts
 Rollback:  [Describe how to rollback if migration fails]
 ```
 
+**Compatibility:** <!-- Only when changing a shared schema or interface: migration strategy, rollback plan, or deprecation path. -->
+
 ### Data Validation (Technical)
 
 <!--
@@ -393,6 +395,7 @@ Section 3 (API) and Section 4 (Business Logic) only reference Error Code from th
 table — do not repeat HTTP status/cause. If a new error case arises when writing
 Section 3/4, add the case to this table first, then reference it back.
 Use the project's standard error format if already defined in tech.md or codebase; if not yet defined, use the format in Section 3 of this file and document clearly in design.
+Retry or concurrent processing → state idempotency and how race conditions are avoided below the table — the code phase does not decide this on its own.
 -->
 
 | Error Code                | HTTP Status | Cause                              | Handling        |
@@ -432,6 +435,12 @@ If feature has no special security concerns, write "No additional security requi
 
 - Fields to encrypt: [list or "None"]
 - Fields not to log: [list or "None"]
+
+### Logging
+
+<!-- Business events to log (state transitions, critical errors, important requests) and their level. Nothing beyond the tech.md standard → write "Per tech.md". -->
+
+-
 
 ---
 

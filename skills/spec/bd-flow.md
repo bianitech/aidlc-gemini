@@ -112,21 +112,23 @@ When BD mode is activated:
 1. Determine `{spec}` from the user's request.
 2. Check `{spec_dir}/SRS.md` — it must exist. If not → stop BD, return to `SKILL.md` § 0. Routing (SRS → BD flow).
 3. Check `{spec_dir}/BD.md`:
-   - If it **does not exist** → **Create** mode → § Workflow — 4 steps (STEP 0 → STEP 3)
+   - If it **does not exist** → **Create** mode → § Workflow — 3 steps (STEP 0 → STEP 2)
    - If it **already exists** → **Edit** mode → switch to Edit BD mode (see the end of this file)
 
 ---
 
-## Workflow — 4 steps
+## Workflow — 3 steps
 
 ```
-STEP 0 ──→ STEP 1 ──→ STEP 2 ──→ STEP 3
-  │           │           │           │
-GATE 0     GATE 1     GATE 2     GATE 3
-(SRS       (BD plan)  (all BD    (checklist
- loaded)               sections)  pass +
-                                  user approved)
+STEP 0 ──→ STEP 1 ──→ STEP 2
+  │           │           │
+GATE 0     GATE 1     GATE 2
+(SRS       (all BD    (checklist
+ loaded)    sections)  pass +
+                       user approved)
 ```
+
+Do not ask the user about the overall architecture — propose the solution yourself; undecided points go into Open Issues.
 
 ---
 
@@ -134,7 +136,7 @@ GATE 0     GATE 1     GATE 2     GATE 3
 
 > **MANDATORY.** A BD cannot be created without an SRS.
 
-1. **Read the SRS** at `{spec_dir}/SRS.md`. Load its entire content. Then read `{perspective_dir}/BD.md` (if present) and apply it to STEP 1–3 per `shared/conventions.md` § Perspective.
+1. **Read the SRS** at `{spec_dir}/SRS.md`. Load its entire content. Then read `{perspective_dir}/BD.md` (if present) and apply it to STEP 1–2 per `shared/conventions.md` § Perspective.
 2. **Extract from the SRS:**
    - FR list → determine the tasks to perform and the flows to design
    - BR list → determine business constraints that affect the solution
@@ -158,45 +160,7 @@ GATE 0     GATE 1     GATE 2     GATE 3
 
 ---
 
-### STEP 1: Brainstorm & Plan the BD
-
-> **MANDATORY.** Do not skip.
-
-1. **Determine the tasks to perform:**
-   - List by business function, not by implementation
-   - Use business terminology from the SRS
-   - Do not write API calls or DB inserts here
-
-2. **Identify problems / challenges:**
-   - What is difficult or carries technical risk?
-   - What needs a special solution (concurrency, distributed transaction, async...)?
-   - Simple CRUD feature with no challenge → skip I.2
-
-3. **Propose the high-level solution:**
-   - How does the system solve it overall?
-   - Which components/services are involved?
-   - Where does data flow?
-   - How is each problem in I.2 solved?
-
-4. **Map FR → Flow:**
-   - Each main FR → 1 flow in II.4
-   - Determine the Happy Case and the important Error/Exception cases
-   - Determine which flows have transaction/concurrency risk
-
-5. **Draft the entity model:**
-   - Entities from the SRS + technical entities (session, log, job...)
-   - Which entities have a complex state machine?
-
-6. **Identify Open Issues:**
-   - Undecided architecture points
-   - Undetermined specific values (timeout, retry count...)
-   - Points needing confirmation from the customer or other teams
-
-**GATE 1:** Tasks determined. Problems identified. High-level solution drafted. Flow list. Open issues.
-
----
-
-### STEP 2: Generate BD
+### STEP 1: Generate BD
 
 > **MANDATORY.** Output MUST match the template structure. Template = CONTRACT.
 
@@ -296,13 +260,11 @@ Each flow is an independent unit. All information related to a flow (data, trans
 - Table: Scenario / Cause / Handling
 - If error handling is complex → describe further or link to a separate flow
 
-**GATE 2:** The BD has generated all sections per the triggers in STEP 0. Quality checks are done in STEP 3.
+**GATE 1:** The BD has generated all sections per the triggers in STEP 0. Quality checks are done in STEP 2.
 
 ---
 
-### STEP 3: Verify & Review
-
-> **MANDATORY.**
+### STEP 2: Verify & Review
 
 Run the checklist below — the single source of BD quality criteria, also used for Edit mode:
 
@@ -357,43 +319,13 @@ Run the checklist below — the single source of BD quality criteria, also used 
 
 If there are issues → fix → run again. If PASS → present the output to the user.
 
-**GATE 3:** User approved.
-
----
-
-## Red Flags — STOP IMMEDIATELY if violated
-
-**A — Process:**
-- Writing the BD without reading the corresponding SRS
-- Asking the user about the overall architecture instead of proposing a solution
-- Skipping STEP 1 (determining tasks, problems, high-level solution)
-
-**B — Structure:**
-- Presenting Technical Design (Part III) before the Solution Overview (Part II)
-- Transaction, Concurrency, Error Case of a flow split into an independent chapter instead of living inside that flow (II.4.x)
-- Creating section headings without substantive content (do not leave sections with N/A content)
-
-**C — Content:**
-- The BD restates requirements from the SRS instead of proposing a solution
-- Jumping straight from requirements to technology without explaining the problem in Part I.2
-- Putting solutions in Part I.2 (Challenges / Problems) — solutions belong only in Part II
-- Using `${CONFIG}`, `[TODO]`, `[TBD]` for known values
-- Using placeholders instead of real values (e.g., `TTL = ${CACHE_TTL}` instead of `cache 5 minutes`)
-- Undecided values not put in Open Issues
-- Business terminology inconsistent with the SRS
-- Repeating the same information across multiple sections
-
-**D — Level:**
-- DB Design going down to the physical level (physical schema, index, partition) — that is Detailed Design
-- API Design listing the full JSON schema / OpenAPI spec — that is Detailed Design
-- Putting class, method, variable names into BD diagrams or descriptions
-- BD-RISK, BD-OI without IDs
+**GATE 2:** User approved.
 
 ---
 
 ## Edit Mode — Modify an existing BD
 
-When the skill detects that `{spec_dir}/BD.md` already exists, or the user asks to modify/update the BD. How to write content comes from STEP 2; the check criteria come from the STEP 3 checklist.
+When the skill detects that `{spec_dir}/BD.md` already exists, or the user asks to modify/update the BD. How to write content comes from STEP 1; the check criteria come from the STEP 2 checklist.
 
 ### Edit process
 
@@ -405,10 +337,10 @@ When the skill detects that `{spec_dir}/BD.md` already exists, or the user asks 
    - Architecture changes → II.1 and possibly III
    - SRS adds/modifies SEC-NN → V.2; NFR metric → V.3 or V.4
    - A change creates a new trigger (DB, API, batch, external service…) → rerun the trigger-determination part of STEP 0 for the changed part
-4. **Modify** — edit `BD.md` directly (do not create a new file unless the user asks), only the sections from steps 2–3, written per the STEP 2 guidance for the corresponding section.
+4. **Modify** — edit `BD.md` directly (do not create a new file unless the user asks), only the sections from steps 2–3, written per the STEP 1 guidance for the corresponding section.
    - IDs: keep BD-IF-NN, BD-RISK-NN, BD-OI-NN unchanged; new items continue the numbering; deleting an item → delete every reference to that ID.
    - Newly arising undecided values → add an Open Issue; an Open Issue that has been decided → update the related content.
-5. **Check** — run the STEP 3 checklist for the modified sections and the affected sections; #30–#33 (cross-ref and traceability with the SRS) are run for the whole file. If any item fails → go back to step 4.
+5. **Check** — run the STEP 2 checklist for the modified sections and the affected sections; #30–#33 (cross-ref and traceability with the SRS) are run for the whole file. If any item fails → go back to step 4.
 6. **Bump version** — update `version` in the frontmatter per `./references/output-conventions.md`.
 7. **Present to the user** — list the modified sections, the affected sections updated accordingly, and new / closed Open Issues.
 

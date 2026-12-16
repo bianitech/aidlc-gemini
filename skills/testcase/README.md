@@ -30,7 +30,7 @@ Markdown file at: `{specs_dir}/{spec}/testcases/{name}.md` (default `specs_dir` 
 | Requirement Summary | 3–6 bullet summary of the main requirements | Always |
 | Open Questions | Unconfirmed gaps/questions — no TCs generated for these items | Only when gaps exist |
 | Conventions & Terminology | Design Method, Priority, Status tables | Always (static) |
-| Test Coverage Strategy | Groups covered, methods used, priority distribution | Always |
+| Test Coverage Strategy | Groups covered, methods used, skipped groups and reasons | Always |
 | Test Cases | TC list grouped into the 8 groups below | Always |
 
 **8 test case groups:**

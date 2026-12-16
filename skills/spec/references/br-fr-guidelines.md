@@ -1,7 +1,7 @@
 # Guidelines for writing Business Rules (BR) and Functional Requirements (FR)
 
 > The single source within the skill for the definitions, writing rules and checklist for BR/FR. `srs-flow.md` only references this file and does not repeat its content.
-> Read before STEP 1B (Requirement Consolidation) and before writing section 2 and section 4 in STEP 3.
+> Read before STEP 1 (requirement grouping) and before writing section 2 and section 3 in STEP 2.
 
 **Goal:** An SRS that is concise and easy for humans to read. Each piece of business logic is defined in only one place. When a rule changes, the editor only needs to search for the BR-ID to see every affected place, without re-reading the whole SRS.
 
@@ -179,7 +179,7 @@ FRs enforcing BR-001:
 
 ## 6. BR / FR checklist
 
-Used in STEP 4 and Edit Mode of `srs-flow.md`. Performed internally — do not put the checklist into the SRS.
+Used in STEP 3 and Edit Mode of `srs-flow.md`. Performed internally — do not put the checklist into the SRS.
 
 **BR**
 

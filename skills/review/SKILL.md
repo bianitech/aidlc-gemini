@@ -1,6 +1,6 @@
 ---
 name: review
-version: 8.0.0
+version: 9.0.0
 license: Apache-2.0
 author: TuyenNV <tuyennv.se@gmail.com>
 description: >-
@@ -226,19 +226,7 @@ A short announcement, once at the end of the run:
 
 ## R. Re-review
 
-1. **Read the report** selected in step 0. Report using the old part names (skill version < 6.0) → rename the headings: AI Review → Code Review, Dev Self-Review → Domain Review, Tech Review → Architecture Review; keep bullet-style Architecture Review suggestions as they are. Old report format (skill version < 3.0: labels ❌ Fail / ⚠️ Warning, 5-field entries) → convert the entries to § Finding format first:
-
-   | Old format | New format |
-   |------------|------------|
-   | ❌ Fail | ❌ Required (or ❌ Critical if it is security / data loss / broken functionality) |
-   | ⚠️ Warning | ⚠️ Consider |
-   | Criterion name | Title stating the issue / consequence |
-   | Current state + Issue / Risk | Explanation sentences |
-   | Location | One link — where the issue originates |
-   | Suggestion | **Fix** |
-   | Action, History, `[ ]`/`[x]` status, sequence number | Keep unchanged |
-
-   Add to the History of each converted entry: `Round {N} (…): converted to format 3.0`. Old criteria count table → replace with the summary line.
+1. **Read the report** selected in step 0.
 2. **Determine what to check** — the diff from the commit recorded in the **Commit** line to HEAD. Report has no Commit line → ask the user for the scope of code that changed.
 3. **Re-check:**
    - ❌ findings not yet `[x]`, and ⚠️ findings that already have an **Action**.
@@ -263,7 +251,7 @@ Applies to all content in the report — Code Review findings, the Domain Review
 **Links to code:**
 
 - **Short display text:** `order_service.go:42`, or `OrderService.Create` when talking about a method. Same file name in two directories → add one parent directory level (`services/order.go:42`). Do not write the full path in the text.
-- **URL relative from the report's location** (`{detail_dir}/reviews/`) out to the project root and then to the file: count the segments of `{specs_dir}/{spec}/details/{detail}/reviews`. Default `docs/specs/{spec}/details/{detail}/reviews/` → 6 segments → `../../../../../..`.
+- **URL relative from the report's directory** (`{detail_dir}/reviews/`) to the file — compute it with a tool, do not count by hand: `python3 -c "import os,sys; print(os.path.relpath(sys.argv[1], sys.argv[2]))" {file} {detail_dir}/reviews`. With the default `docs/specs/{spec}/details/{detail}/reviews/`, the result starts with `../../../../../../`.
 - **Link only where the issue originates** — do not list every related file.
 
 ```

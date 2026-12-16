@@ -27,7 +27,7 @@
 
 - [ ] Each task group has a Checkpoint; each subtask has a Verify — no duplicated content between the two tiers.
 - [ ] The Final Verification Checklist copies all acceptance criteria from `requirements.md`, without reinterpreting them; base-on IDs in the scope slice one ID per line, without copying criteria from the base-on.
-- [ ] Tasks are ordered by the correct dependencies (see `references/task-sequencing.md`).
+- [ ] Tasks are ordered by the correct dependencies.
 - [ ] No task outside the scope of the approved `design.md`.
 - [ ] `projects` matches `design.md`; a spec touching several projects has a `[{project}]` label on every subtask.
 
