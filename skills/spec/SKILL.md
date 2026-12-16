@@ -1,17 +1,15 @@
 ---
 name: spec
-version: 6.0.0
+version: 7.0.0
 license: Apache-2.0
 author: TuyenNV <tuyennv.se@gmail.com>
 description: >-
-  Create or update SRS and BD specification documents for a screen/feature, including from wireframes, mockups or Figma; supports DOCX export.
+  Create or update SRS and BD (Basic Design) specification documents for a screen/feature, including from wireframes, mockups or Figma; supports DOCX export.
+  Keywords: "SRS", "BD", "basic design", "software requirements specification", "functional spec", "screen spec",
+  "spec màn hình", "đặc tả màn hình/chức năng", "sửa/cập nhật SRS/BD", "xuất SRS/BD sang Word/DOCX".
 ---
 
 # aidlc:spec (SRS + BD for each screen / feature)
-
-## When to use
-
-Use when the user needs to: write an SRS, write a BD, specify a feature, document a screen, write functional requirements, write a basic design, write a technical spec, update/edit an existing SRS or BD; or provides a wireframe, mockup, or Figma design and wants it specified as a structured SRS. Keywords: "SRS", "tạo/viết SRS", "BD", "tạo/viết BD", "basic design", "software requirements", "requirements specification", "functional spec", "screen spec", "spec màn hình", "đặc tả màn hình", "thiết kế kỹ thuật", "technical design", "system design", "sửa/cập nhật SRS/BD", "xuất word", "export docx".
 
 ## Purpose
 
@@ -22,11 +20,15 @@ This skill handles **two types of specification documents** in the AIDLC pipelin
 | **SRS** — Software Requirements Specification | What does the customer want? | `./srs-flow.md` |
 | **BD** — Basic Design | What high-level solution does dev propose? | `./bd-flow.md` |
 
+**Do not use when** (commonly confused):
+- "technical design", "detailed design", "thiết kế kỹ thuật", `design.md`, `requirements.md`, `tasks.md` for a detail → the `aidlc:develop` skill (Spec Flow). The BD is only the high-level solution shared by all teams.
+- Exporting Word for a file other than `SRS.md`/`BD.md` (README, other documents) → not part of this skill.
+
 ## Read config
 
 Read `../../shared/conventions.md` (relative to this skill's directory) first. This skill uses `{spec_dir}` (the spec layer — SRS, BD, wireframes shared by all teams) and does not write to `details/`.
 
-The perspective files (`{perspective_dir}/SRS.md`, `{perspective_dir}/BD.md`) are read at the writing step in each flow file — both when creating and in Edit Mode.
+The perspective files (`{perspective_dir}/SRS.md`, `{perspective_dir}/BD.md`) are read at the writing step in each flow file — both when creating and in Edit Mode. Installing a package for a script, overwriting or editing an existing `SRS.md`/`BD.md` in place → per `shared/conventions.md` § Actions requiring confirmation.
 
 ---
 
@@ -50,7 +52,7 @@ Determine **automatically** using the table, stopping at the first matching row.
 |---------|-------|-----------|
 | The `.md` file already exists, the user only asks to export Word/DOCX | Export DOCX only | Step 3 → 4 |
 | Both SRS and BD; or BD when `{spec_dir}/SRS.md` does not exist yet | **SRS → BD** | Step 1 (SRS) → 2 |
-| "viết/sửa BD", "basic design", "thiết kế", "technical design" and `{spec_dir}/SRS.md` already exists | **BD mode** | Step 1 with `./bd-flow.md` |
+| "viết/sửa BD", "basic design" and `{spec_dir}/SRS.md` already exists | **BD mode** | Step 1 with `./bd-flow.md` |
 | Everything else (SRS, spec, specification, wireframe...) | **SRS mode** | Step 1 with `./srs-flow.md` |
 
 SRS → BD flow: tell the user in one line before starting — _"There is no SRS for {spec} yet, I will write the SRS first and then do the BD."_
@@ -79,7 +81,7 @@ python3 <skill-dir>/scripts/export_doc.py  {spec_dir}/BD.md  [output.docx]
 
 - `<skill-dir>` = path to the `spec` skill directory (containing this SKILL.md file).
 - If `output.docx` is not specified, the docx file is created in the same directory as the `.md` file.
-- The script requires the `python-docx` package. If it is not installed → run `pip install python-docx` first.
+- The script needs the `python-docx` package; missing → ask the user before installing (`shared/conventions.md` § Actions requiring confirmation).
 - Editing the `.md` after exporting → export again so the DOCX matches.
 
 ---
@@ -118,6 +120,8 @@ After the final approval GATE of the run (and step 3 if any), report briefly:
 
 ### SRS IDs
 
+Change this table → update `DIGITS` in `scripts/validate_srs.py`.
+
 | Type | Format | Example |
 |------|--------|-------|
 | Business Rule | `BR-NNN` | BR-001, BR-002 |
@@ -131,6 +135,7 @@ After the final approval GATE of the run (and step 3 if any), report briefly:
 | Monitoring | `MON-NN` | MON-01 |
 | Availability | `AVL-NN` | AVL-01 |
 | Compatibility | `CMP-NN` | CMP-01 |
+| Open Question | `OQ-NN` | OQ-01 |
 
 ### BD IDs (prefix `BD-`)
 
@@ -147,10 +152,4 @@ After the final approval GATE of the run (and step 3 if any), report briefly:
 
 ## Requirement Language — Shared
 
-| Phrasing | Use when | Example |
-|-----------|----------|-------|
-| Declarative sentence / **must** / **shall** | Mandatory — the default for every BR, FR, NFR. No need to repeat "must" in each Main Flow step. | "The system displays error message ERR-001" |
-| **The user can / may** | Describes a user's permission | "Only the owner may change the visibility setting" |
-| **should** / **may** / **is expected to** with the system as subject | Not used in requirements. Uncertain → `[ASSUMPTION]` + Open Question (SRS) or Open Issue (BD) | ~~"The system should cache the results"~~ |
-
-Do not use vague words: "fast", "efficient", "user-friendly", "reasonable", "appropriate".
+How to write requirement sentences (mandatory level, forbidden words, user permissions): `./references/br-fr-guidelines.md` §5.

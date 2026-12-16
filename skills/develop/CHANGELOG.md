@@ -2,6 +2,27 @@
 
 Records notable changes to the `aidlc-develop` skill (before 5.0.0: `aidlc-workflow`), starting from the current version (`version` in `SKILL.md` frontmatter). Format based on [Keep a Changelog](https://keepachangelog.com/), versioning follows [Semantic Versioning](https://semver.org/).
 
+## [12.0.0]
+
+### Added
+
+- **"Do not use when" section** (`SKILL.md` § Flows): distinguishes this skill from `aidlc:spec` (SRS/BD), `aidlc:review`, `aidlc:testcase` (QA test cases vs test code).
+- **Suggest creating steering when the repo has none** (`SKILL.md` step 2.0, Scale table): Spec Flow/Quick Flow ask the user once whether to run Steering Flow first; declined → follow the existing code conventions and record the assumption; Vibe code only mentions the suggestion when reporting results.
+- **`scripts/check_doc.py`** (`references/document-conventions.md` §3, `quick-flow.md` Q1, 3 checklists): checks for leftover placeholders outside code blocks and an `overview.md` of 100 lines or more; replaces manually scanning the placeholder list. Comes with `scripts/test_check_doc.py`.
+- **Right/Wrong example for § Generalization** (`steering-flow.md`): a pair of `structure.md` examples, listing the current state vs writing it as a rule.
+- **Confirm before editing in place** (`SKILL.md` § Setup): Update mode follows `shared/conventions.md` § Actions requiring confirmation (file not tracked in git → ask the user before editing).
+
+### Changed
+
+- **BREAKING — Frontmatter/versioning uses the shared `shared/output-conventions.md`** (`SKILL.md`, `spec-flow.md`, `steering-flow.md`, `quick-flow.md`, `references/plan-quality-checklist.md`): dropped the skill's own `references/output-conventions.md`.
+- **BREAKING — Document drafting conventions split out of `SKILL.md`** (`references/document-conventions.md`): § Steering ↔ Spec boundary and § Document conventions moved to the new file, read when drafting/editing steering, spec, plan files; the placeholder list now lives only in that file.
+- **Flow-specific branches moved to their flow files** (`SKILL.md` step 2, `steering-flow.md` § Clarify intent, `quick-flow.md` § Clarify and explore by sub-flow): the Steering Flow clarification step and the Quick Flow sub-flow table are no longer in `SKILL.md`.
+- **Trigger keywords moved to `description`** (`SKILL.md`): removed the keyword paragraph from the file body (only loaded after the skill has been chosen).
+
+### Removed
+
+- **BREAKING — `references/output-conventions.md`:** replaced by `shared/output-conventions.md`.
+
 ## [11.0.0]
 
 ### Changed

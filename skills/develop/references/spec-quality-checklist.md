@@ -2,11 +2,11 @@
 
 ## 1. General self-review (all phases)
 
-- Does the content respect the Boundary Contract?
+- Does the content respect the steering ↔ spec boundary (`references/document-conventions.md` §1)?
 - Are all IDs stable and traceable?
 - Are there unsupported assumptions (content without evidence from the brief/steering/code)?
 - Is the language consistent with the `product.md` glossary?
-- Are there empty placeholders or leftover template artifacts?
+- Does `scripts/check_doc.py` pass (no leftover placeholders, template comments)?
 
 ## 2. Exit criteria — requirements.md
 
@@ -37,7 +37,6 @@
 - [ ] With a finalized base-on document: `requirements.md` only contains `Added` / `Differs {ID}` requirements; unchanged base-on parts only have their IDs in the scope slice, not rewritten. Without base-on, drop the base-on block and the `Base-on` line entirely.
 - [ ] Design traces to requirements/GBR; tasks are ordered and traceable.
 - [ ] Depth matches complexity; no sections/tasks generated without evidence.
-- [ ] No leftover placeholders/template comments; the final output does not contain `[path/to/file]`, `[Fill ...]`, `[Name ...]`, `[command]`, or `<!-- ... -->`.
 - [ ] Cross-model quality gate applied (if complexity requires it).
 - [ ] User confirms before each subsequent artifact.
 

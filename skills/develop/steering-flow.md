@@ -35,6 +35,18 @@ Steering describes **rules**, not the **current state of each case**. Test: impl
 - **Derive rules from code, do not copy code:** read many cases to extract what they have in common. A case that deviates from the rule must not be promoted into a rule: intentional exception → § Detailed steering; suspected technical debt → Open Questions.
 - **Code without a clear or consistent pattern:** propose a rule oriented toward extension, record the assumption in Open Questions for the user to settle.
 
+Example in `structure.md`:
+
+```markdown
+❌ Wrong — lists the current state, adding an `invoice` feature means editing steering:
+- `src/features/order/` — orders: `OrderList`, `OrderDetail`, `orderApi.ts`
+- `src/features/payment/` — payments: `PaymentForm`, `paymentApi.ts`
+
+✅ Right — a rule, a new feature knows where it goes on its own:
+- `src/features/[feature]/` — one directory per business feature, containing `components/`, `api.ts`, `types.ts`.
+  Features do not import each other; shared parts move up to `src/shared/`. Example: `src/features/order/`.
+```
+
 ### Detailed steering — `{project_steering_dir}/details/`
 
 Specific cases that are nonetheless important guidance (without them the AI gets it wrong) — e.g. a module's special mechanism, integration with an external system, an intentional exception to a rule — are split into separate files in `details/`, not put into the main files.
@@ -44,6 +56,12 @@ Specific cases that are nonetheless important guidance (without them the AI gets
 - Each file is listed in `product.md` Section 0 (file + content + when to read); main files only point to it, do not copy its content.
 - `details/` content does not contradict the rules in the main files; exceptions are explicitly marked as exceptions, with the reason.
 - Do not use `details/` for a single feature's details (endpoints, DTOs, file lists, task order) — those belong in the spec.
+
+---
+
+## Clarify intent
+
+Clarify the objective before reading the project: create the whole steering set, add a new project, or only update one file? For which project? What triggered the request (major refactor, onboarding a new AI, new architecture decision)? If unclear, ask at most 2–3 short questions. Then move on to Phase 0.
 
 ---
 
@@ -101,7 +119,7 @@ A step that has cases to split out per § Detailed steering → create the `deta
 
 **Template:** `templates/overview.md`.
 
-**Quality standards:** **Under 100 lines** including frontmatter — if over, move details down into `{project}/`; do not trim the project list. Only content true for several projects or describing relationships between them: no detailed stack, directory tree, coding standards or entity map of a single project.
+**Quality standards:** **Under 100 lines** including frontmatter (checked with `scripts/check_doc.py`) — if over, move details down into `{project}/`; do not trim the project list. Only content true for several projects or describing relationships between them: no detailed stack, directory tree, coding standards or entity map of a single project.
 
 ---
 
@@ -145,7 +163,7 @@ Use when steering already exists and needs updating due to a refactor, a new fea
    - Add/remove/rename a `details/` file → update `product.md` Section 0 in the same pass.
 3. **Edit in place** — only the relevant sections, preserving the existing dialect. Ask before deleting steering content.
    - Keep `GBR-XXX` numbers unchanged; new items continue the numbering; removed items keep their number, marked `[REMOVED] — {reason}`, without renumbering the items after them.
-   - Bump `version` per `references/output-conventions.md` §2; set `status` back to `draft`.
+   - Bump `version` per `shared/output-conventions.md` §2; set `status` back to `draft`.
 4. **Propagate the change** — check consistency across the project's `product.md`, `tech.md`, `structure.md`, and with `overview.md` (project list, relationships, shared terms). Editing `overview.md` → check which `{project}/` files point to the changed part. After editing, `overview.md` must still be under 100 lines. Renaming/removing a canonical term or `GBR-XXX` → grep in `{specs_dir}/`, list the affected specs (do not edit specs yourself — edit specs per `spec-flow.md` § Update mode when the user asks).
 5. **Gate** — present the changes and the list of affected specs; stop per SKILL.md § Gating principles. Large changes: run self-review per `references/cross-model-review.md` (passing `references/steering-quality-checklist.md` as the checklist) before presenting.
 

@@ -2,6 +2,31 @@
 
 Records notable changes to the `aidlc-testcase` skill, starting from the current version (`version` in the `SKILL.md` frontmatter). Format based on [Keep a Changelog](https://keepachangelog.com/), versioning per [Semantic Versioning](https://semver.org/).
 
+## [8.0.0]
+
+### Added
+
+- **"Do not use when" note** (`SKILL.md` § Overview): writing unit/integration/e2e tests in code does not belong to this skill.
+- **`--ids` argument and a table for choosing coverage arguments by the scope of `{name}`** (`scripts/validate_testcase.py`, `SKILL.md` step 6): a test case file of one detail only passes the detail's `requirements.md` (+ base-on IDs in the scope slice), avoiding reports of missing FRs from other details.
+- **Coverage checked by script** (`scripts/validate_testcase.py --source`, `SKILL.md` step 6): reads requirement IDs from the SRS/`requirements.md`, reports requirements without an active TC that are not in Open Questions; prints a Coverage line. New tests in `scripts/test_validate_testcase.py`.
+- **`update-flow.md`, `export-flow.md`:** Update mode (step U) and Excel export (step 7) split out of `SKILL.md`, only read when running that branch.
+- **Ask before overwriting an xlsx file of the same version** (`export-flow.md`), installing `openpyxl`, editing a test case file in place (`shared/conventions.md` § Actions requiring confirmation).
+
+### Changed
+
+- **BREAKING — Coverage criterion** (`SKILL.md` § Requirement ID, `references/quality-gate.md` A): dropped "≥ 95%" (uncheckable since uncovered requirements go into Open Questions); replaced by every requirement outside Open Questions having ≥ 1 TC.
+- **BREAKING — Frontmatter/versioning uses the shared `shared/output-conventions.md`:** dropped the skill's own `references/output-conventions.md`.
+- **`references/writing-principles.md` only keeps the skill's own conventions** (the reader is the tester, field conventions, annotating foreign-language text); dropped standard QA practice for writing step/title/expected result, dropped the repeated "Independent of implementation" part and presentation order (already in `SKILL.md`).
+- **`references/quality-gate.md` points to the source instead of copying it** (TC order, 3 dedup overlap zones); dropped the generic items of section C.
+- **Merged § Interaction Control into § Gap Policy** (`SKILL.md`).
+- **Trigger keywords moved into `description`** (`SKILL.md`): dropped standalone "viết test", "tạo test cho X", "QA" so requests to write unit tests are not picked up by mistake.
+
+### Removed
+
+- **BREAKING — `references/output-conventions.md`:** replaced by `shared/output-conventions.md`.
+- **Description of the export scripts' internals** (`SKILL.md` steps 7.3–7.4: sheets, dropdown, priority colors).
+- **Regression Test Mapping table** (`references/test-priority.md`): no step used it.
+
 ## [7.0.0]
 
 ### Added

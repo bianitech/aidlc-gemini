@@ -7,9 +7,8 @@ all 3 types: fixbug, cr, plan.
 
 ## Structure
 
-- [ ] Frontmatter complete per `references/output-conventions.md`: `name`, `version`, `description`, `projects`, `author`, `created-at`, `status`
-- [ ] No unfilled placeholders left: `{...}`
-- [ ] No leftover template comments in the output
+- [ ] Frontmatter complete per `shared/output-conventions.md`: `name`, `version`, `description`, `projects`, `author`, `created-at`, `status`
+- [ ] `scripts/check_doc.py` passes (no leftover placeholders, template comments)
 - [ ] All required sections have content (none left empty)
 
 ---

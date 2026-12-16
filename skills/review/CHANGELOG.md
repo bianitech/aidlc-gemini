@@ -2,6 +2,21 @@
 
 Notable changes to the `aidlc-review` skill. Format based on [Keep a Changelog](https://keepachangelog.com/), versioned with [Semantic Versioning](https://semver.org/).
 
+## [10.0.0]
+
+### Added
+
+- **"Do not use when" section** (`SKILL.md` § Overview): reporting/fixing bugs belongs to `aidlc:develop`; questions asking to explain code are answered directly.
+- **`re-review-flow.md`:** step R (Re-review) split out of `SKILL.md`.
+
+### Changed
+
+- **BREAKING — The report is stored in `{report_dir}`** (`SKILL.md` § Creating the report file, steps 0, 1, § Output writing rules): repo has `{specs_dir}/` → `{detail_dir}/reviews/` as before; repo not using AIDLC → ask the user where to save it (suggest `docs/reviews/`), do not create a spec/detail on your own.
+- **The gate in `references/architecture-review-guide.md` §0 is for the reviewer only:** states explicitly that the AI does not use this gate to stop (when the AI generates the Architecture Review part, the dev has not done the Domain Review yet).
+- **`references/domain-review-guide.md` points to `SKILL.md` § 5** instead of copying the group filtering rules and dynamic items.
+- **Fewer generic questions** (`references/code-review-criteria.md` §5, §7, §8; `references/architecture-review-guide.md`): keep the "Where AI often goes wrong" lines and questions tied to steering/design; drop the OWASP list, version pinning, generic log levels.
+- **Trigger keywords moved into `description` and made more specific** (`SKILL.md`, `hooks/session-context.md`): dropped "check code", "có lỗi gì không?", "fix xong rồi" because they overlap with bug-fix requests.
+
 ## [9.0.0]
 
 ### Changed

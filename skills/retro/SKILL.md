@@ -1,28 +1,33 @@
 ---
 name: retro
-version: 2.0.0
+version: 2.1.0
 license: Apache-2.0
 author: TuyenNV <tuyennv.se@gmail.com>
 description: >-
   AIDLC self-improvement skill: writes a retro log when the user corrects or criticizes output of an aidlc skill, and moves lessons into perspectives when /aidlc:retro is called.
+  Keywords: "/aidlc:retro", "aidlc retro", "ghi retro log", "tổng hợp retro log", "cập nhật perspective từ retro",
+  "góp ý cho skill aidlc", "dọn perspective".
 ---
 
 # aidlc:retro
 
-## When to use
+## Overview
 
-Writes a retro log when the user corrects, criticizes, or asks to redo output (documents or code) produced by an aidlc skill (called automatically by the Stop hook, without asking the user); when the user calls /aidlc:retro, it moves lessons from the retro log into the project's perspective files and writes feedback for the plugin owner. Keywords: "retro", "aidlc retro", "tổng hợp retro", "cập nhật perspective từ retro", "rút kinh nghiệm", "ghi retro", "feedback cho skill", "dọn perspective".
+Writes a retro log when the user corrects, criticizes, or asks to redo output (documents or code) produced by an aidlc skill (called automatically by the Stop hook, without asking the user); when the user calls /aidlc:retro, it moves lessons from the retro log into the project's perspective files and writes feedback for the plugin owner.
+
+**Do not use when:** a sprint retro meeting, an incident postmortem, "rút kinh nghiệm" (lessons learned) about the project in general — this skill only handles output of aidlc skills and feedback for those skills themselves.
 
 ## Path variables
 
 Read `../../shared/conventions.md` (relative to this skill's directory) first. This skill uses `{retro_dir}` and `{perspective_dir}`.
 
-## Three modes
+## Four modes
 
 | Mode | Triggered by | What it does |
 |------|--------------|--------------|
 | **Log** | Called automatically by the Stop hook, or the user says "ghi retro" | Follow `references/log.md` |
-| **Reflect** | The user calls `/aidlc:retro` (any retro request other than "ghi retro" and "dọn" (prune)) | Follow the process below |
+| **Reflect** | The user calls `/aidlc:retro` (any retro request other than "ghi retro", "góp ý" (feedback) and "dọn" (prune)) | Follow the process below |
+| **Direct feedback** | The user gives feedback on an aidlc skill (e.g. "the testcase skill should support Gherkin") | Follow § Direct feedback |
 | **Prune** | The user asks to prune the perspective (e.g. after upgrading the model) | Follow § Prune perspective |
 
 ---
@@ -107,6 +112,16 @@ In each log file, write the `root_cause`/`target` changed in step 2 and set `sta
 ### 7. Report
 
 Short report: the perspective files edited along with the lessons added, the number of new or updated feedback entries, the number of `wait` groups (with their current count), the number of skipped issues, and a question for each `conflict` group.
+
+---
+
+## Direct feedback
+
+Feedback that does not come from a corrected output, so it does not go through the retro log.
+
+1. Identify the skill the feedback is about and the `version` in that skill's `SKILL.md` front-matter. Unclear which skill → ask the user one question.
+2. Read `{retro_dir}/feedback.md`: an entry with the same skill and the same problem already exists → update **Source** (add `user, {YYYY-MM-DD}`) and the count; none yet → add an entry following the format in § 5. Write feedback, with **Type:** `skill-gap`, **Evidence:** the user's feedback sentence (with project data anonymized), **Source:** `user, {YYYY-MM-DD}`.
+3. Tell the user in one line: the file and the entry written.
 
 ---
 

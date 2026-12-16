@@ -179,6 +179,14 @@ A perspective only overrides item 5. When ignoring a point in the perspective be
 - Points in the perspective that are irrelevant to the current feature → skip.
 - A perspective with a checklist section → use it as an additional checklist in the skill's self-review / quality gate step.
 
+## Actions requiring confirmation
+
+Reading files, running check/export scripts, running the project's lint/test are done on your own. The actions below are hard to undo or affect things outside the document being drafted, so stop and ask the user first:
+
+- **Installing packages** (`pip install`, `npm install`…): a script reports a missing package → report the package name and the install command, wait for the user to agree. The user does not agree → stop the step that needs that script, report back.
+- **Editing or overwriting an existing document file in place** (SRS/BD, steering, spec set, plan file, test case): before the first write in the run, check the file is tracked by git (`git ls-files --error-unmatch {file}`). Not tracked by git → ask the user before editing, suggest committing first, because an in-place edit loses the old version. Do not create a backup file next to the original (easily misread as the current version).
+- **Deleting files or approved content** — list what will be deleted, delete only the parts the user confirms.
+
 ## Example `aidlc.config.yml`
 
 Full sample file: `aidlc.config.yml` (in the same directory as this file). Only declare the keys you want to change:

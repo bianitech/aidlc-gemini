@@ -1,23 +1,25 @@
 ---
 name: testcase
-version: 7.0.0
+version: 8.0.0
 license: Apache-2.0
 author: TuyenNV <tuyennv.se@gmail.com>
 description: >-
-  Generate test cases from requirements/specs, mockups or a prompt description (EP/BVA/ST/EG, requirement ↔ test case traceability) and export them to Excel.
+  Generate QA test cases (executed manually by testers) from requirements/specs, mockups or a prompt description (EP/BVA/ST/EG, requirement ↔ test case traceability) and export them to Excel.
+  Keywords: "QA test case", "gen/generate test case", "write test cases for testers", "test case from SRS/spec/mockup",
+  "test scenario", "test case for the just-fixed bug", "export test cases to Excel", "xlsx test case".
 ---
 
 # aidlc test case
 
-## When to use
+## Overview
 
 Generates test cases in 8 groups, records the design method (EP/BVA/ST/EG), bidirectional requirement ↔ test case traceability, a quality gate with a format-checking script, deduplication, and Excel export (with or without template). Inputs: spec markdown, spreadsheet, mockup URL, screenshot, wireframe, or requirements written directly in the prompt.
 
-Use when the user mentions: writing test cases, creating tests, generating test scenarios, testing a feature, QA for a spec/feature, creating a test plan, exporting test cases to Excel — even when the user says only something short like "tạo test cho X", "gen test case", "viết test", "kiểm thử". Also use on: "test case", "sinh test case", "test plan", "QA", "export excel", "xuất excel", "tạo excel", "xlsx" for test cases; after a bug fix (create test cases for the just-fixed bug).
+**Do not use when** (often confused): writing unit/integration/e2e tests in code (Jest, pytest, Playwright…) or fixing failing tests → handle it as regular coding work (skill `aidlc:develop` when following the AIDLC process). This skill only generates test cases as documents for testers to execute.
 
 ## Read config
 
-Read `../../shared/conventions.md` (relative to this skill's directory) first. This skill uses `{spec_dir}` (reads SRS/BD, `details/*/requirements.md`; writes `testcases/`), `{detail_dir}` (reads Quick Flow files: `fixbug_*.md`, `cr_*.md`, `plan_*.md`), `{template_dir}` and `{perspective_dir}`.
+Read `../../shared/conventions.md` (relative to this skill's directory) first. This skill uses `{spec_dir}` (reads SRS/BD, `details/*/requirements.md`; writes `testcases/`), `{detail_dir}` (reads Quick Flow files: `fixbug_*.md`, `cr_*.md`, `plan_*.md`), `{template_dir}` and `{perspective_dir}`. Editing an existing test case file in place, overwriting an xlsx file, installing packages for scripts → per `shared/conventions.md` § Actions requiring confirmation.
 
 ---
 
@@ -33,7 +35,7 @@ Test cases are always tied to one spec (determined per `shared/conventions.md` �
 - `{name}` — kebab-case file name, decided by the tester/agent based on the request: the whole spec (default `{spec}`), per detail (e.g.: `android`, `web_comment`), or per business group (e.g.: `article-publish`). Tell the user which split was chosen.
 - `{version}` — `version` in the markdown file's frontmatter: inherited from the template when creating new (e.g.: `1.0.0`), incremented on update. The markdown file name does **not** contain the version — each scope has only one file, so the AI and readers don't open an outdated copy by mistake. Change history is available via git and each TC's Notes `Added/Updated/Removed in v{version}`.
 
-**When updating:** follow § Workflow step U — edit `{name}.md` in place, do not create a new file.
+**When updating:** follow `update-flow.md` — edit `{name}.md` in place, do not create a new file.
 
 **Legacy-style files `{name}-{version}.md`** (from skill < 5.0.0): pick the latest one by comparing semver numerically part by part (`1.10.0` > `1.9.0`; not string comparison), rename it to `{name}.md`, then update on top of it. The remaining old copies: report to the user, delete only when the user confirms.
 
@@ -67,15 +69,11 @@ When a gap is detected in **any input source** (requirement, spec, user story, m
 
 **Large or widespread gap** (affects many requirements, unclear scope) → stop, report the complete list of gaps to the user in one go, do not write the file until clarified.
 
-After the user answers → continue, record the items still open in `## Open Questions`.
+After the user answers → continue. Gaps the user cannot answer → record in `## Open Questions`, do not write test cases for those parts.
 
 **Gaps include:** unclear requirements, conflicts between sources, insufficient information to write a test case, unconfirmed sub-requirements.
 
-### Interaction Control
-
-- Only ask when a gap or blocking issue prevents continuing
-- Combine all questions into one ask, avoid asking them one by one
-- Gaps the user cannot answer → record in `## Open Questions`, do not write test cases for those parts
+Apart from large gaps, do not ask the user; combine all questions into one ask.
 
 ## Design method
 
@@ -86,7 +84,7 @@ The **Design Method** field records the method used: **EP** (equivalence partiti
 Each step below has a detailed section with the same number.
 
 ```
-0. Determine mode → Create new (step 1) · Update (step U) · Excel export only (step 7)
+0. Determine mode → Create new (step 1) · Update (`update-flow.md`) · Excel export only (step 7)
 1. Prepare — read input, apply Gap Policy
    - Large gap → ask user → STOP until clarified
 2. Generate test cases by 8 groups
@@ -94,10 +92,10 @@ Each step below has a detailed section with the same number.
 4. Deduplicate
 5. Quality Gate
 6. Write file
-7. Export Excel                (only when the user requests)
+7. Export Excel                (only when the user requests — export-flow.md)
 8. Report results              (once, at the end of the run)
 
-U. Update existing test cases (read input per step 1) → step 5 → 6 → 7 (if requested) → 8
+U. Update existing test cases (update-flow.md) → step 5 → 6 → 7 (if requested) → 8
 ```
 
 ### 0. Determine mode
@@ -107,8 +105,8 @@ Determine `{spec}` from context (file name, content, or user-provided) and `{nam
 | Situation | Mode |
 |------------|------|
 | `{spec_dir}/testcases/{name}.md` does not exist yet, or the user explicitly asks to "recreate from scratch" | **Create new** → step 1 |
-| File exists + the user asks to update/supplement, the source requirement has changed, the user answers Open Questions, or TCs need to be added for a just-fixed bug | **Update** → step U |
-| File exists + the user only asks to export Excel | **Excel export only** → step 7 → 8. Do not re-read the requirements, do not regenerate test cases |
+| File exists + the user asks to update/supplement, the source requirement has changed, the user answers Open Questions, or TCs need to be added for a just-fixed bug | **Update** → `update-flow.md` |
+| File exists + the user only asks to export Excel | **Excel export only** → step 7 (`export-flow.md`) → 8. Do not re-read the requirements, do not regenerate test cases |
 
 A legacy-style file `{name}-{version}.md` still exists → handle it per § Scope (rename to `{name}.md`) first, then choose the mode per the table above.
 
@@ -121,7 +119,7 @@ Perform before generating any test case:
 1. Read **all** available requirement sources, in priority order:
    `{spec_dir}/SRS.md` → `{spec_dir}/BD.md` → `{spec_dir}/details/{detail}/requirements.md` (testing a specific detail, or a spec without SRS/BD) → direct input from the user.
    Conflicting sources → the earlier source wins; record the conflict in `## Open Questions`. Exception: a `requirements.md` with a base-on document only records what is added/different from the base-on — a requirement marked `Differs {ID}` wins over the base-on for that detail (not a conflict); base-on is not SRS/BD → also read the base-on part within the scope slice.
-2. **Testing a just-fixed bug / CR / small plan** (skill `develop` — Quick Flow): also read `{detail_dir}/fixbug_{bug}.md`, `cr_{cr}.md` or `plan_{plan}.md`. Take the **expected behavior**, reproduction steps and impact scope recorded in the file (fixbug: § Symptoms, § Post-Fix Verification; cr: § Change Request, § Impact Analysis) — not from the fixed code (§ Independent from Code). Requirement ID uses the no-code document form, e.g.: `"fixbug_login-timeout.md" > "Symptoms"`. Generate TCs reproducing the bug (regression) + TCs for the impact scope; write them into the test case file of the scope containing that function (usually step U).
+2. **Testing a just-fixed bug / CR / small plan** (skill `develop` — Quick Flow): also read `{detail_dir}/fixbug_{bug}.md`, `cr_{cr}.md` or `plan_{plan}.md`. Take the **expected behavior**, reproduction steps and impact scope recorded in the file (fixbug: § Symptoms, § Post-Fix Verification; cr: § Change Request, § Impact Analysis) — not from the fixed code (§ Independent from Code). Requirement ID uses the no-code document form, e.g.: `"fixbug_login-timeout.md" > "Symptoms"`. Generate TCs reproducing the bug (regression) + TCs for the impact scope; write them into the test case file of the scope containing that function (usually Update mode — `update-flow.md`).
 3. If `{perspective_dir}/testcase.md` exists → read it right before step 2 and apply it per `shared/conventions.md` § Perspective (the project's test perspective: prioritized case groups, step detail level, test data conventions)
 4. If there is a mockup URL / screenshot / wireframe → review it to understand the UI flow and screen states
 5. Apply Gap Policy: classify small gaps (record in Open Questions, continue) vs large gaps (stop, ask the user)
@@ -172,49 +170,24 @@ Go through the checklist in `references/quality-gate.md` (coverage, content, ded
 
 Save `{spec_dir}/testcases/{name}.md` per § Output Structure. Update mode: edit that file in place, do not create a new file.
 
-After writing, run the format-check script — the script reads the file with the same parser as `export_xls.py`, so wrongly formatted TCs (that the export would skip) are also caught:
+After writing, run the format and coverage check script — the script reads the file with the same parser as `export_xls.py`, so wrongly formatted TCs (that the export would skip) are also caught:
 
 ```bash
-python3 scripts/validate_testcase.py "{spec_dir}/testcases/{name}.md"
+python3 <skill-dir>/scripts/validate_testcase.py "{spec_dir}/testcases/{name}.md" [--source FILE ...] [--ids ID ...]
 ```
 
-Non-zero exit code → fix per the error list and run again. The script also prints the next ID of each module (used in step U.1).
+- Only pass the requirements within the scope of `{name}` (§ Scope) — passing the whole SRS for a test case file of one detail will report missing FRs of other details:
+
+  | Scope of `{name}` | Arguments |
+  |------------------|---------|
+  | Whole spec | `--source {spec_dir}/SRS.md` (plus the details' `requirements.md` if they have `Added` requirements) |
+  | One detail | `--source {detail_dir}/requirements.md`; delta-form `requirements.md` → add `--ids` for the base-on IDs in the scope slice |
+  | Business group, or a source without IDs (Quick Flow file, prompt) | `--ids` for the group's IDs; no IDs → drop both, check coverage by hand per `references/quality-gate.md` A |
+- Non-zero exit code → fix per the error list and run again. The script also prints coverage and the next ID of each module (used in `update-flow.md` U.1). The script needs `openpyxl` (§ Read config).
 
 ### 7. Export Excel (only when the user requests)
 
-Not requested → skip this step.
-
-
-1. Identify the source markdown file: `{spec_dir}/testcases/{name}.md`. The `{version}` in the xlsx file name comes from this file's frontmatter — the xlsx file is a snapshot sent to testers, so keep the version in the name to tell sent copies apart
-2. **Check template**: does `{template_dir}/testcase.xlsx` exist
-
-   **Case A — TEMPLATE EXISTS**:
-   ```bash
-   python3 scripts/export_xls_with_template.py \
-     --input "{spec_dir}/testcases/{name}.md" \
-     --template "{template_dir}/testcase.xlsx" \
-     --output "{spec_dir}/testcases/{name}-{version}.xlsx"
-   ```
-
-   **Case B — NO TEMPLATE**:
-   ```bash
-   python3 scripts/export_xls.py \
-     --input "{spec_dir}/testcases/{name}.md" \
-     --output "{spec_dir}/testcases/{name}-{version}.xlsx"
-   ```
-
-3. The Excel file has **2 sheets**:
-   - **Overview**: Requirement Summary, Open Questions, Test Coverage Strategy, Conventions & Terminology
-   - **Testcases**: Test case table with all columns
-
-4. Special formatting:
-   - "Status" column has a **dropdown**: `Not Run`, `Passed`, `Failed`, `Blocked`, `Skipped`, `In Progress`
-   - Markdown styles → corresponding font style: `**bold**`, `*italic*`, `__underline__`, `~~strikethrough~~`
-   - Tables (Traceability Matrix) → bordered table, header bold + centered
-   - Priority cell background color: P0=red, P1=orange, P2=green, P3=blue
-
-See details in `docs/excel-template-guide.md`.
-
+Not requested → skip this step. Requested → follow `export-flow.md`.
 
 ### 8. Report results
 
@@ -223,34 +196,7 @@ A short report, once at the end of the run:
 1. Path of the markdown file (and the xlsx file if exported). State the `{name}` split chosen (§ Scope).
 2. Create new mode: number of TCs per group and per priority; requirements not yet covered (if any).
 3. Update mode: TCs added (ID), TCs modified (ID + summary of changes), TCs marked removed (ID + reason), new version.
-4. Open Questions newly opened or closed. Open Questions remain → remind the user to answer; when the user answers → add TCs per step U.
-
-### U. Update existing test cases
-
-Applies when step 0 chooses Update mode. Read input per step 1 (requirements, Quick Flow files, perspective, Gap Policy) before U.2.
-
-**Goal:** keep TC IDs and executed test results stable. Testers compare across versions by TC ID — renumbering or regenerating everything makes the old results meaningless.
-
-1. **Read the current copy** — `{name}.md` (legacy-style file → handle per § Scope first). File not in git (`git ls-files` returns nothing) → ask the user before editing, since editing in place loses the old copy; suggest committing first. Do not create backup files in `testcases/` (they would become outdated copies easily read by mistake). Collect: the TC list (ID, Requirement, Category), the highest sequence number of each `{MODULE}` (including removed TCs — `scripts/validate_testcase.py` prints the next ID), Open Questions still open, `based-on`.
-2. **Compare requirements** — compare the current requirements with the source used for the old copy (`based-on`; if the source file is in git, use git history to see the changes). Classify each requirement: added / modified / deleted / unchanged. An old Open Question that now has an answer → treat it as an added requirement. Changes cannot be determined (source no longer exists, no history) → compare each TC against the current requirements. From the classification, determine the new version per `references/output-conventions.md` §2 (add/modify/remove TC → Minor; wording-only changes → Patch).
-3. **Modify affected TCs** — edit `{name}.md` in place. Run step 2 (only the relevant groups), step 3 and step 4 for added/modified requirements:
-
-   | Requirement | TC handling |
-   |-------------|----------|
-   | Added | Generate new TCs |
-   | Modified | Modify related TCs in place; generate more if the change creates new cases; mark TCs that are no longer valid as removed |
-   | Deleted / out of scope | Mark related TCs as removed |
-   | Unchanged | Keep everything as-is, including execution fields |
-
-   Rules applied when modifying:
-   - **ID:** old TCs keep their ID even when their content, priority or Category changes. New TCs continue numbering from the module's highest number found in U.1. Do not fill gaps, do not reuse IDs of removed TCs.
-   - **Modified TC:** reset `Status: Not Run`, clear `Actual Result` and `Tester` (old results no longer apply to the new case); add to Notes `Updated in v{new version} — {what changed}`.
-   - **New TC:** default execution fields; add to Notes `Added in v{new version}`.
-   - **Removed TC** (not deleted from the file): prefix the title with `[REMOVED]`, set `Status: Skipped`, add to Notes `Removed in v{new version} — {reason + related requirement}`. Keep its position. TCs removed in a previous version stay as-is and are not counted toward coverage.
-   - **Step 3:** only assign priority to new/modified TCs, do not change old TCs' priority.
-   - **Step 4:** dedup new/modified TCs against old TCs in the same Category.
-4. **Update the shared sections** — Requirement Summary, Open Questions, Test Coverage Strategy match the current requirements; frontmatter: new `version` (U.2), `based-on` if the source changed.
-5. **Check and finish** — run step 5 (Quality Gate) for the whole file; issues found → go back to U.3 or U.4. Then step 6 → 7 (if requested) → 8.
+4. Open Questions newly opened or closed. Open Questions remain → remind the user to answer; when the user answers → add TCs per `update-flow.md`.
 
 ---
 
@@ -360,11 +306,11 @@ Title, Test Steps, Expected Results, Test Data, Precondition: per `references/wr
 
 Sub-requirements from a high-level requirement not yet confirmed by the user → put into **Open Questions**.
 
-**Coverage target: ≥ 95%** — Requirements not covered → put into Open Questions.
+**Coverage:** every requirement outside Open Questions has ≥ 1 test case. Requirements for which no test case can be written (missing information, not confirmed) → Open Questions and report the count in step 8. Checked with `scripts/validate_testcase.py --source/--ids` (step 6).
 
 ### Metadata Header
 
-Each test case file must have YAML frontmatter at the very top of the file following the conventions in `references/output-conventions.md`.
+Each test case file must have YAML frontmatter at the very top of the file following the conventions in `shared/output-conventions.md`.
 
 ```markdown
 ---
@@ -382,7 +328,7 @@ status: draft
 # Test Cases: {Spec Name}
 ```
 
-See `references/output-conventions.md` for the complete rules for writing each field and the version increment rules (semver).
+Rules for writing each field and incrementing the version: `shared/output-conventions.md` (when updating: add/modify/remove TC → Minor; wording-only changes → Patch).
 
 ### Output Structure
 
@@ -406,13 +352,13 @@ Every generated test case file follows exactly this order:
 
 | File | Used in step | Purpose |
 |------|-------------|---------|
+| `update-flow.md` | Update mode | Update existing test cases, keeping TC IDs stable |
+| `export-flow.md` | 7 | Export Excel (with or without template) |
 | `references/writing-principles.md` | **Start of step 2 — once** | Test case writing principles, applied throughout |
 | `references/test-priority.md` | 3 | Assign priority P0–P3 |
 | `references/deduplication-rules.md` | 4 | Deduplication rules + 5-question quality check |
 | `references/quality-gate.md` | 5 | Quality gate checklist |
-| `scripts/validate_testcase.py` | 6 | Check format, ID, Category, traceability of the test case file |
-| `references/output-conventions.md` | § Metadata Header | YAML frontmatter and semver versioning conventions |
+| `scripts/validate_testcase.py` | 6 | Check format, ID, Category, coverage of the test case file |
+| `shared/output-conventions.md` | § Metadata Header | YAML frontmatter and semver versioning conventions |
 | `templates/test.md` | 6 | Output template for the test case file |
-| `scripts/export_xls.py` | 7 | Generate Excel with the default layout |
-| `scripts/export_xls_with_template.py` | 7 | Generate Excel from a custom template |
-| `docs/excel-template-guide.md` | 7 | Guide to creating an Excel template |
+| `scripts/export_xls.py`, `scripts/export_xls_with_template.py` | 7 | Generate Excel — how to call them in `export-flow.md` |

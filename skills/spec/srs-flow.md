@@ -12,7 +12,14 @@ When SRS mode activates, **automatically** determine create vs edit:
    - If it **doesn't exist** → **Create** mode → § Workflow — 4 steps (STEP 0 → STEP 3)
    - If it **already exists** → **Edit Mode** → § Edit Mode — Edit an existing SRS. Do not run the 4-step workflow.
 
-DO NOT ASK the user "create new or edit". Auto-detect. If the user explicitly requests otherwise (e.g. "recreate from scratch") → follow the user's request (overwrite, run the 4-step workflow).
+DO NOT ASK the user "create new or edit". Auto-detect. If the user explicitly requests otherwise (e.g. "recreate from scratch") → follow the user's request (overwrite, run the 4-step workflow; before overwriting, follow `shared/conventions.md` § Actions requiring confirmation).
+
+## When to ask the user
+
+By default infer on your own, do not ask the user about each point: domain, scope, unclear points → mark them per STEP 1 and add them to Open Questions. Ask only in two cases, batching all questions into a single turn:
+
+1. The screen/feature name cannot be determined from the input.
+2. The input is insufficient to infer any business logic (e.g. only one vague sentence "make a management screen") — do not generate an SRS from such input.
 
 The remaining sections (principles, mandatory rules, content partitioning, quality checklist…) are rules that the STEPs and Edit Mode point to.
 
@@ -41,8 +48,8 @@ GATE 0     GATE 1     GATE 2     GATE 3
 
 ### STEP 0: Receive input & Determine context
 
-- **Screen/feature name:** Infer from the input → notify the user. If it cannot be determined → this is the **ONLY question** allowed to ask.
-- **Scope:** Infer the in-scope/out-of-scope boundary. Ambiguous points → `[ASSUMPTION]` + OQ. Do not ask the user.
+- **Screen/feature name:** Infer from the input → notify the user. Cannot be determined → ask per § When to ask the user.
+- **Scope:** Infer the in-scope/out-of-scope boundary. Ambiguous points → `[ASSUMPTION]` + OQ.
 - **Customer Request:** Identify the core need or change the customer is requesting. Use business language — not implementation detail.
 - **Requirement Candidates:** Create a preliminary list of the main requirements from the input. **Do not classify BR/FR yet** at this step — only list what is being requested.
 - **Source conflicts:** When source code, wireframes, designs and documents contradict each other → determine the source of truth according to the project context. Cannot determine it → prefer the behavior backed by evidence from multiple sources, mark it `[PROVISIONAL]`, add it to OQ. Do not automatically prefer source code just because you are reverse-engineering. An SRS describing current behavior → reflect the actual behavior; an SRS describing target requirements → reflect the target (state this clearly in 1.2 Scope).
@@ -63,12 +70,12 @@ GATE 0     GATE 1     GATE 2     GATE 3
 Done internally, not presented to the user. Before writing the SRS, the result must meet:
 
 - **Actors, entities, glossary** determined from the input. The glossary feeds into section 1.3: write in the SRS language; keep the text displayed on the UI as-is even if it is in a different language; one business concept has only one name.
-- **Unclear points are marked**, without asking the user about each point:
+- **Unclear points are marked** (§ When to ask the user):
   - `[ASSUMPTION]` — a grounded inference, with the reason.
   - `[PROVISIONAL]` — a default value or behavior not yet confirmed.
-  - `Missing - OI-###` — not enough data to guess.
+  - `Missing - OQ-NN` — not enough data to guess.
 
-  Every marked point has a corresponding OQ in section 7. Only ask the user when the input is insufficient to infer any business logic.
+  Every marked point has a corresponding OQ in section 7.
 - **Requirements grouped by business goal** before writing BRs (`./references/br-fr-guidelines.md`):
   - Multiple requirements serving one goal → one major function in 1.2 Scope / Impact.
   - Business constraints (policies, thresholds, formulas, exceptions) → BR; a group that is only a capability → no BR, goes straight into FR.
@@ -265,7 +272,7 @@ Use the template at `./templates/SRS.md` (relative path from SKILL.md) in this s
 
 ### Frontmatter
 
-When creating the output file, replace the frontmatter placeholders following the conventions at `./references/output-conventions.md`.
+When creating the output file, replace the frontmatter placeholders following the conventions at `shared/output-conventions.md` §1.
 - `name`: `srs-{spec}` (kebab-case)
 
 ---
@@ -273,11 +280,6 @@ When creating the output file, replace the frontmatter placeholders following th
 ## Mandatory rules
 
 SRS content is checked against § Quality checklist and `./references/br-fr-guidelines.md` §6. In addition:
-
-**Process:**
-- Do not ask the user "create new or edit", the domain or the scope — determine them yourself; unclear points go into Open Questions.
-- Do not overwrite an existing `SRS.md` without notifying the user.
-- Each SRS file covers one screen/feature.
 
 **File & ID:**
 - The Wireframe's `Reference / Image` is a markdown link/image pointing to the file copied into `{spec_dir}/wireframes/`.
@@ -326,7 +328,13 @@ References do not replace the mandatory content of an FR. An FR must still descr
 
 ## Quality checklist
 
-Used in STEP 3 (the entire SRS) and Edit Mode (the edited parts + the affected parts).
+Used in STEP 3 (the entire SRS) and Edit Mode (the edited parts + the affected parts). Run the script first, then review the remaining items manually:
+
+```bash
+python3 <skill-dir>/scripts/validate_srs.py {spec_dir}/SRS.md
+```
+
+The script checks #8 (ID format) and #23 (IDs referenced but not defined, duplicate ID definitions) across the whole file. Non-zero exit code → fix per the error list and run again.
 
 ### Content
 
@@ -334,26 +342,26 @@ Used in STEP 3 (the entire SRS) and Edit Mode (the edited parts + the affected p
 
 | # | Criterion |
 |---|----------|
-| 6 | **Each UI Component has:** Label, Control type, Value source, Behavior (→ FR-ID) |
-| 7 | **UI Granularity:** A sub-element with its own Desc/Format/Behavior → a separate UI-NN row |
-| 8 | **UI Format used correctly:** Format only contains data format, no CSS/visual style |
-| 9 | **Each rule in the Validation column has:** Trigger, Condition, Error Message ID. A UI field with a range/limit does not have an empty Validation column |
-| 10 | **BR/FR checklist** — Pass the BR and FR groups in the §6 checklist of `./references/br-fr-guidelines.md` |
-| 11 | **Testable requirements** — Every FR/Behavior can be tested through action and observation. QA can answer "what do I do and what do I see to know this requirement is correct?" A BR is verified through the FRs referencing it. |
-| 12 | **Consistent cross-references** — FR↔BR, Validation↔ERR, UI Behavior↔FR |
-| 13 | **Consistent ID format** — BR-NNN, WF-NN, UI-NN, ERR-NNN, FR-NN, PERF-NN, SEC-NN, LOG-NN, MON-NN, AVL-NN, CMP-NN |
-| 14 | **Consistency** — Pass the Consistency group (CS-1 → CS-5) in the §6 checklist of `./references/br-fr-guidelines.md` |
-| 15 | **NFRs have concrete metrics** — Each NFR has a measurable number (ms, %, times...) |
-| 16 | **Complete Open Questions** — Every `[ASSUMPTION]` and unclear point must have a corresponding OQ |
-| 17 | **Source traceability** — Each BR and FR must have a Source field stating its origin clearly |
-| 18 | **WHAT not HOW** — FR/BR describe system behavior, contain no implementation detail |
-| 18a | **User-facing cleanliness** — No class/method/variable/enum/internal state names in Rule/Behavior/Value/Desc/Note/Main Flow. Technical field names → business meaning. |
-| 18b | **Code references correctly partitioned** — Code references only appear in the `Source` field. |
-| 18c | **Config values and metrics** — Timeouts/thresholds/limits affecting behavior are expressed as actual values. NFRs only contain metrics the user can perceive. |
-| 18d | **Scope granularity** — 1.2 Scope / Impact only lists major functions, not sub-steps or individual operations. |
-| 18e | **Definitions purity** — Contains only definitions of terms/keywords/abbreviations. No business logic or validation rules. Keywords from the input are not renamed. |
-| 18f | **Screen Flow scope** — Only describes navigation between screens/pages. No UI interaction inside a screen. |
-| 18g | **Appendix non-redundancy** — The Appendix does not repeat or restate FRs/BRs from the main sections. |
+| 1 | **Each UI Component has:** Label, Control type, Value source, Behavior (→ FR-ID) |
+| 2 | **UI Granularity:** A sub-element with its own Desc/Format/Behavior → a separate UI-NN row |
+| 3 | **UI Format used correctly:** Format only contains data format, no CSS/visual style |
+| 4 | **Each rule in the Validation column has:** Trigger, Condition, Error Message ID. A UI field with a range/limit does not have an empty Validation column |
+| 5 | **BR/FR checklist** — Pass the BR and FR groups in the §6 checklist of `./references/br-fr-guidelines.md` |
+| 6 | **Testable requirements** — Every FR/Behavior can be tested through action and observation. QA can answer "what do I do and what do I see to know this requirement is correct?" A BR is verified through the FRs referencing it. |
+| 7 | **Consistent cross-references** — FR↔BR, Validation↔ERR, UI Behavior↔FR |
+| 8 | **Consistent ID format** — per `SKILL.md` § ID Convention (checked by `scripts/validate_srs.py`) |
+| 9 | **Consistency** — Pass the Consistency group (CS-1 → CS-5) in the §6 checklist of `./references/br-fr-guidelines.md` |
+| 10 | **NFRs have concrete metrics** — Each NFR has a measurable number (ms, %, times...) |
+| 11 | **Complete Open Questions** — Every `[ASSUMPTION]` and unclear point must have a corresponding OQ |
+| 12 | **Source traceability** — Each BR and FR must have a Source field stating its origin clearly |
+| 13 | **WHAT not HOW** — FR/BR describe system behavior, contain no implementation detail |
+| 14 | **User-facing cleanliness** — No class/method/variable/enum/internal state names in Rule/Behavior/Value/Desc/Note/Main Flow. Technical field names → business meaning. |
+| 15 | **Code references correctly partitioned** — Code references only appear in the `Source` field. |
+| 16 | **Config values and metrics** — Timeouts/thresholds/limits affecting behavior are expressed as actual values. NFRs only contain metrics the user can perceive. |
+| 17 | **Scope granularity** — 1.2 Scope / Impact only lists major functions, not sub-steps or individual operations. |
+| 18 | **Definitions purity** — Contains only definitions of terms/keywords/abbreviations. No business logic or validation rules. Keywords from the input are not renamed. |
+| 19 | **Screen Flow scope** — Only describes navigation between screens/pages. No UI interaction inside a screen. |
+| 20 | **Appendix non-redundancy** — The Appendix does not repeat or restate FRs/BRs from the main sections. |
 
 **Requirement Grouping Quality**
 
@@ -370,20 +378,18 @@ Used in STEP 3 (the entire SRS) and Edit Mode (the edited parts + the affected p
 
 | # | Criterion |
 |---|----------|
-| 19 | **Template match** — Output matches the 7-section structure exactly |
-| 20 | **No placeholders left** — No `[TODO]`, `«...»`, `[TBD]` in the final output |
-| 21 | **Cross-ref integrity** — Every referenced ID exists, no "orphan" IDs |
-| 22 | **Readability** — Tables do not scroll horizontally; the Main Flow column uses `<br>`. Sentences no longer than 40 words |
-| 24 | **No generic phrases** — e.g. "to ensure", "optimize the experience", "improve efficiency", "quickly" without a metric. Replace with specific behavior, conditions and numbers |
+| 21 | **Template match** — Output matches the 7-section structure exactly |
+| 22 | **No placeholders left** — No `[TODO]`, `«...»`, `[TBD]` in the final output |
+| 23 | **Cross-ref integrity** — Every referenced ID exists, no "orphan" IDs (checked by `scripts/validate_srs.py`) |
+| 24 | **Readability** — Tables do not scroll horizontally; the Main Flow column uses `<br>`. Sentences no longer than 40 words |
+| 25 | **No generic phrases** — e.g. "to ensure", "optimize the experience", "improve efficiency", "quickly" without a metric. Replace with specific behavior, conditions and numbers |
 
 ---
 
 ## Additional rules
 
-1. **Do not generate an SRS from 1 vague sentence.** Input insufficient to infer business logic → ask for clarification (rare exception). Sufficient input → infer + mark `[ASSUMPTION]` + add to Open Questions.
-2. **Assumptions must be transparent.** Every `[ASSUMPTION]` must explain the reason for the assumption.
-3. **Each run = 1 screen/feature.** Do not merge multiple screens into 1 SRS file.
-4. **Cross-references between SRSs:** When referencing another screen/feature → write `[CROSS-REF: {screen name}]`.
+1. **Assumptions must be transparent.** Every `[ASSUMPTION]` must explain the reason for the assumption.
+2. **Cross-references between SRSs:** When referencing another screen/feature → write `[CROSS-REF: {screen name}]`.
 
 ---
 
@@ -402,7 +408,7 @@ When the skill detects that `{spec_dir}/SRS.md` already exists, or the user asks
 ### Edit process
 
 1. **Read context** — `{spec_dir}/SRS.md`, `{perspective_dir}/SRS.md` (if present — apply per `shared/conventions.md` § Perspective), `./references/br-fr-guidelines.md`.
-2. **Identify changes** — compare the user's request / new input with the current SRS. Classify each point: edit an existing item · add a new requirement · delete an item. Unclear points → mark them per STEP 1, do not ask the user about each point.
+2. **Identify changes** — compare the user's request / new input with the current SRS. Classify each point: edit an existing item · add a new requirement · delete an item. Unclear points → mark them per STEP 1 (§ When to ask the user).
 3. **Impact analysis** — from each change, list the affected items:
    - Edit a BR → every FR/Validation referencing that BR-ID
    - Edit a business value (threshold, limit, formula) → its single place of definition + ERR text containing the old value
@@ -410,12 +416,12 @@ When the skill detects that `{spec_dir}/SRS.md` already exists, or the user asks
    - Edit an FR → UI Behaviors pointing to that FR
    - Add/remove a field → UI (including Validation) + corresponding ERR
    - Add a new requirement → run STEP 1 only for the added part, to determine the BR/FR/UI to create and the screen (WF sub-section) to place it in
-4. **Edit** — edit `SRS.md` directly (do not create a new file unless the user asks), only the items from steps 2–3, written per the STEP 2 guidance for the corresponding section.
+4. **Edit** — edit `SRS.md` directly (do not create a new file unless the user asks; before the first write, follow `shared/conventions.md` § Actions requiring confirmation), only the items from steps 2–3, written per the STEP 2 guidance for the corresponding section.
    - IDs: keep old IDs; new items continue the numbering; deleting an item → delete every reference to that ID, do not leave "orphan" IDs.
    - An SRS in the old structure (separate `VAL-NN` Validations table, UI/FR not split per screen) → keep the old structure, only convert to the current template structure when the user asks.
    - Open Questions: new unclear points → add an OQ; an OQ that has been answered → fill in the Answer column and update the related content.
-5. **Check** — run § Quality checklist for the edited items and the affected items; #21 (cross-ref integrity) alone runs on the whole file. Any item fails → go back to step 4.
-6. **Bump version** — update `version` in the frontmatter per `./references/output-conventions.md`.
+5. **Check** — run § Quality checklist for the edited items and the affected items; `scripts/validate_srs.py` (#8, #23) alone runs on the whole file. Any item fails → go back to step 4.
+6. **Bump version** — update `version` in the frontmatter per `shared/output-conventions.md` §2.
 7. **Present to the user** — list the edited items, the affected items updated accordingly, new / closed OQs.
 
 **GATE Edit:** User approved.

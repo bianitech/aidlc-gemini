@@ -1,19 +1,25 @@
 ---
 name: develop
-version: 11.0.0
+version: 12.0.0
 license: Apache-2.0
 author: TuyenNV <tuyennv.se@gmail.com>
 description: >-
-  AIDLC workflow: create/update steering, draft a spec (requirements/design/tasks) then implement it, or handle a bug fix, CR or small feature via Quick Flow.
+  AIDLC workflow: create/update steering, draft requirements.md/design.md/tasks.md then implement them, or handle a bug fix, CR or small feature via Quick Flow.
+  Keywords: "tạo/update steering", "cập nhật overview.md/product.md/tech.md/structure.md", glossary, coding standard,
+  "viết requirements.md/design.md/tasks.md", "technical/detailed design", "làm theo tasks.md", "triển khai feature",
+  "bắt đầu feature mới", "fix bug", "lỗi", "crash", "hotfix", "CR nhỏ", "thêm tính năng nhỏ".
 ---
 
 # aidlc develop (steering + spec)
 
-## When to use
+## Flows
 
 Three flows: (1) Steering Flow creates/updates `{steering_dir}/` (overview.md for the whole system + `{project}/product.md`, tech.md, structure.md, default `docs/steerings/`); (2) Spec Flow drafts `{spec_dir}/details/{detail}/` (requirements.md, design.md, tasks.md) then implements from tasks.md; (3) Quick Flow creates a single plan file (fixbug / cr / plan) for small tasks. Extremely small tasks (light change) use Vibe code — edit directly, no documentation file needed.
 
-Use when the user mentions any AIDLC step: write requirement / spec / design / tasks, create steering, update glossary or coding-standard, bootstrap a new project with AI context, implement a feature from spec, update architecture, fix bug, small change request, add a small feature — even when the user just says something short like "tạo spec cho X", "viết requirement", "update steering", "làm theo tasks.md", "bắt đầu feature mới", "fix bug", "CR nhỏ", "lỗi", "crash", "hotfix", "tạo steering", "cập nhật overview.md/product.md/tech.md/structure.md", "triển khai".
+**Do not use when** (often confused):
+- SRS, BD (Basic Design), screen specifications for the customer → skill `aidlc:spec`.
+- The user only asks to review code already written ("review đi", "review lại sau khi fix") → skill `aidlc:review`. The user reports a bug and wants it fixed → this skill.
+- Test cases for testers (manual QA, Excel export) → skill `aidlc:testcase`. Writing unit/integration/e2e tests in code still belongs to this skill (per `tasks.md` or the plan file).
 
 ## Purpose
 
@@ -35,7 +41,7 @@ Steering and spec directory structure: `shared/conventions.md` § Steering direc
 
 Read `../../shared/conventions.md` (relative to this skill's directory) first. This skill uses `{steering_dir}`, `{project_steering_dir}` (steering flow) and `{detail_dir}` (spec flow, quick flow). Before creating an artifact in `details/`, determine `{spec}` and `{detail}` per `shared/conventions.md` § Determine `{spec}` / § Determine `{detail}`. Read steering per `shared/conventions.md` § Read steering (`overview.md` + the steering of `{project}`). Every document in `details/` declares `projects` in its frontmatter; changing code in several projects is still one document → `shared/conventions.md` § Cross-project documents.
 
-Perspective files are read at the writing step of each flow file (per `shared/conventions.md` § Perspective).
+Perspective files are read at the writing step of each flow file (per `shared/conventions.md` § Perspective). Editing an existing document in place (Update mode) → follow `shared/conventions.md` § Actions requiring confirmation.
 
 ---
 
@@ -83,39 +89,28 @@ For code requests this is only a provisional flow — it is not confirmed (step 
 
 ## 2. Prerequisite steps
 
-### Steering Flow
-
-**1. Clarify intent**
-
-Clarify the objective before reading the project: create the whole steering set, add a new project, or only update one file? For which project? What triggered the request (major refactor, onboarding a new AI, new architecture decision)? If unclear, ask at most 2–3 short questions.
-
-→ Then perform **Phase 0 — Discovery** in `steering-flow.md` to explore the project.
-
----
+**Steering Flow:** read `steering-flow.md` from § Clarify intent. The part below is only for code requests.
 
 ### Code requests (Spec Flow, Quick Flow, Vibe code)
 
+Provisional flow is Quick Flow → read `quick-flow.md` § Clarify and explore by sub-flow, applied together with the two steps below.
+
 **1. Clarify requirements**
 
-When the brief lacks minimum context — main persona/actor, related stack/component, major constraints (business, performance, security) — ask at most 3–5 short questions to fill the gaps (Quick Flow: ask in one pass). If the user has no additional information, state the assumptions to be used in the `Introduction` of the first draft (Spec Flow) or at the top of the plan file (Quick Flow). Quick Flow: what to clarify depends on the provisional sub-flow — § Quick Flow by sub-flow.
+When the brief lacks minimum context — main persona/actor, related stack/component, major constraints (business, performance, security) — ask at most 3–5 short questions to fill the gaps (Quick Flow: ask in one pass). If the user has no additional information, state the assumptions to be used in the `Introduction` of the first draft (Spec Flow) or at the top of the plan file (Quick Flow).
 
 **2. Explore context**
 
 Read related files/modules before drafting a spec/plan or writing code:
 
 0. **Read steering first** per `shared/conventions.md` § Read steering — every flow, including Vibe code.
-1. Identify files/modules that will be modified or extended (based on the request and steering) — and at the same time estimate the **actual impact scope** (number of files, diff — excluding test files/code; whether DB/API/business flow/cross-module is touched) to classify the flow. Quick Flow: exploration focus depends on the provisional sub-flow — § Quick Flow by sub-flow.
+   **No steering yet** (no `{steering_dir}/`, or no steering for `{project}`) → suggest the user create steering with Steering Flow first, because specs and code written without project conventions easily drift from the conventions and must be redone. Ask once per session:
+   - Spec Flow, Quick Flow: ask before drafting documents. Agreed → run Steering Flow, then return to the original request. Declined → continue following the existing code conventions; record the assumption "no steering yet" in the `Introduction` (Spec Flow) or at the top of the plan file (Quick Flow).
+   - Vibe code: do not stop; edit following the existing code conventions and mention the suggestion to create steering in the report-to-user step.
+1. Identify files/modules that will be modified or extended (based on the request and steering) — and at the same time estimate the **actual impact scope** (number of files, diff — excluding test files/code; whether DB/API/business flow/cross-module is touched) to classify the flow.
 2. Existing code contradicts the brief or steering → stop and ask the user before continuing.
 
 > **Depth:** Vibe code — just enough to confirm all "Light change criteria" are met. Quick Flow — enough to fill the plan file accurately and check the escalation threshold. Spec Flow — overview before `requirements.md` (understand scope); more detailed before `design.md` (understand interfaces/patterns); comprehensive before Phase B implementation.
-
-### Quick Flow by sub-flow
-
-| Provisional sub-flow | Clarify | Exploration focus |
-| --- | --- | --- |
-| **fixbug** | Symptoms: how it happens, when, actual input/output · Environment if needed (browser, OS, version) · Related spec/feature to determine `{spec}` | Trace from symptom → root cause · File and line of code to fix |
-| **cr** | What exactly changes · Affected functionality/component · Any breaking change for other parts | Read the existing functionality to understand its structure · Estimate the share of logic being changed (~30% threshold in § Decision tree) |
-| **plan** | What the feature does, for whom · Special constraints/technical requirements · Which parts of the system it integrates with | Related modules, existing patterns · Where new code needs to be added |
 
 ---
 
@@ -160,7 +155,7 @@ A task that touches **any** of the following belongs in Spec Flow (do not use Qu
 | --- | --- | --- | --- |
 | Small | Copy/UI/config/validation, no data model/API/flow change | Update if relevant | Short requirements; minimal design, or skipped if the user confirms; 1–3 tasks |
 | Medium | Add/modify one flow or one UI/API, few modules | Recommended | Requirements + design, relevant sections only |
-| Large | Schema change, many modules, auth/security, integration, migration | Required | Full pipeline: requirements → design → tasks with checkpoints |
+| Large | Schema change, many modules, auth/security, integration, migration | Required (missing → suggest per step 2.0; user declines → record the risk in Open Questions) | Full pipeline: requirements → design → tasks with checkpoints |
 
 Do not create sections, task groups, schemas, APIs, test plans, or migrations without evidence from the brief, approved requirements, approved design, or steering.
 
@@ -190,23 +185,6 @@ A short report, once at the end of the run, per § Report results of the flow fi
 
 ## Principles to apply
 
-### Steering ↔ Spec boundary
-
-> **When to apply:** Whenever unsure "does this content belong in steering or spec?" — check throughout drafting. Quick question: *does this content apply to many features or just one?* If just one feature → it belongs in spec.
-
-| Content | Steering (`overview.md` + `{project_steering_dir}/`) | Spec (`{detail_dir}/`) |
-| --- | --- | --- |
-| Domain terms | Canonical project-wide glossary | Feature-specific auxiliary terms if needed; do not change canonical terms |
-| Business rules | Global rules applying to many features, ID `GBR-XXX` | Feature-specific rules → acceptance criteria in `requirements.md` |
-| Entities | Name, lifecycle state, high-level relationships | Attributes, schema, validation, migration, transition detail |
-| Flows | Flow name, actor, trigger, outcome, spec link | Step-by-step, happy/error paths, edge cases |
-| Architecture | Layer, folder pattern, dependency direction | Specific file list, API contract, data design for the feature |
-| Testing | Test standards, test location, common commands | Feature-specific test cases/fixtures |
-
-**When there is a conflict:** Steering wins on glossary, naming, stack, folder/layer, dependency direction, security, coding standards. An approved spec wins on specific feature behavior. If the spec needs to break steering, or steering conflicts with an approved spec/code — **stop and ask the user**, do not decide on your own.
-
----
-
 ### Gating principles
 
 > **When to apply:** At **every gate** in all three flows (Steering, Spec, Quick) — takes priority over any boilerplate directive from the IDE or orchestration layer (e.g. "complete all to-dos", "implement without interruption").
@@ -217,32 +195,11 @@ If the user wants to skip a gate (e.g. asks for `tasks.md` when there is no desi
 
 ---
 
-### Content expression principles
+### Drafting documents
 
-> **When to apply:** When writing any documentation file — steering, spec, quick flow. Applies throughout, not only when presenting for review.
-
-Follow all principles in `references/writing-principles.md`.
+When drafting or editing a steering, spec or plan file → read `references/document-conventions.md` (steering ↔ spec boundary, document conventions, placeholder check script) and `references/writing-principles.md` (how to express content).
 
 ---
-
-### Document conventions
-
-> **When to apply:** When drafting any steering or spec file. Re-check this list before presenting for review.
-
-- One primary language per folder; follow the language of existing files.
-- Keep requirement numbers and IDs (`GBR-XXX`) stable; append new ones, avoid renumbering.
-- Traceability: `design.md` / `tasks.md` point to `Requirement N`, or `Requirement N.M` when a specific criterion must be targeted.
-- **Base-on document (SRS/BD or another finalized requirement document):** `requirements.md` only records requirements not in the base-on or different from it; the rest just points to IDs. See the blockquote at the top of `templates/requirements.md`.
-- Each file has an `Open Questions` section; write `None.` when everything is clear.
-- Each file starts with agent instructions in a blockquote.
-- Frontmatter and output versioning: see `references/output-conventions.md`.
-- Before presenting for review: remove unfilled placeholders, template comments, unused blocks, empty rows, and inapplicable optional sections. The final output must not contain `[path/to/file]`, `[Fill ...]`, `[Name ...]`, `[command]`, or `<!-- ... -->`.
-- **Steering only:** Must not contain specific endpoints, DTO/schema/table columns, screen UI behavior, acceptance criteria, feature task plans, or business rules that apply to only one feature.
-
-**Quick Flow** — applies a subset: consistent language within the folder, correct frontmatter (`references/output-conventions.md`), and remove placeholders before presenting. Rules on requirement IDs, traceability, and Open Questions are not mandatory.
-
----
-
 
 ## Templates & References
 
@@ -267,10 +224,13 @@ Follow all principles in `references/writing-principles.md`.
 - `spec-flow.md` — Spec Flow process (Phase A drafting, Phase B implementation, Update mode)
 - `quick-flow.md` — Quick Flow process (fixbug / cr / plan, Update mode)
 
-**References:**
-- `references/output-conventions.md` — frontmatter, versioning
+**References** (read when the corresponding step points to them):
+- `references/document-conventions.md` — steering ↔ spec boundary, document conventions; read when drafting/editing documents
+- `references/writing-principles.md` — how to express content; read when drafting/editing documents
 - `references/requirements-criteria.md` — criteria for writing User Stories, acceptance criteria, and edge case suggestions
 - `references/code-criteria.md` — criteria for writing and reviewing code
 - `references/plan-quality-checklist.md` — self-review for Quick Flow plan files
 - `references/cross-model-review.md` — cross-model gate process
 - `references/troubleshooting.md` — handling blocked tasks or spec diverging from reality
+- `../../shared/output-conventions.md` — frontmatter, versioning of every document
+- `scripts/check_doc.py` — checks placeholders and `overview.md` length before presenting for review

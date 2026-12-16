@@ -1,23 +1,25 @@
 ---
 name: review
-version: 9.0.0
+version: 10.0.0
 license: Apache-2.0
 author: TuyenNV <tuyennv.se@gmail.com>
 description: >-
   Reviews code and generates a 3-part report (Code Review, Domain Review, Architecture Review); use when the user asks for a review or implies one before merging.
+  Keywords: "review code", "review đi", "code review", "review PR", "review feature", "review lại sau khi fix",
+  "quality gate", "code này đã ổn để merge chưa?", "chuẩn bị merge/ship/push", "gen review report".
 ---
 
 # aidlc:review
 
-## When to use
+## Overview
 
-The report contains: (1) Code Review — the AI reads tests, runs test/lint, inspects code from each perspective, reports only verified findings, classifies them as Critical/Required/Consider/Nit/FYI, and can analyze the impact scope (enabled via config); (2) Domain Review — a checklist for the dev to verify points AI often misses or gets wrong; (3) Architecture Review — a checklist of system-level questions for the reviewer (the tech lead on the merge request, or the dev when the project does not use MRs). Supports re-review after fixes (updates the same report, keeps history). Works with any codebase — does not require the AIDLC process. Output is a `{task}-YYMMDD-HHmm.md` file in `{detail_dir}/reviews/`.
+The report contains: (1) Code Review — the AI reads tests, runs test/lint, inspects code from each perspective, reports only verified findings, classifies them as Critical/Required/Consider/Nit/FYI, and can analyze the impact scope (enabled via config); (2) Domain Review — a checklist for the dev to verify points AI often misses or gets wrong; (3) Architecture Review — a checklist of system-level questions for the reviewer (the tech lead on the merge request, or the dev when the project does not use MRs). Supports re-review after fixes (updates the same report, keeps history). Works with any codebase — does not require the AIDLC process. Output is a `{task}-YYMMDD-HHmm.md` file in `{report_dir}` (§ Creating the report file).
 
-Use when the user mentions: "review code", "quality gate", "kiểm tra code", "báo cáo review", "aidlc review", "code review", "verify output", "gen review report", "review PR", "review feature", "review lại", "fix xong rồi" — even when phrased briefly like "review đi", "check code", "kiểm tra đi", "cho tôi xem kết quả review"; or when a review is implied: "code này có ổn không?", "có lỗi gì không?", "nhìn qua code này giúp tôi", "chuẩn bị merge/ship/push".
+**Do not use when** (often confused): the user reports a bug, a crash or wants a bug fixed ("có lỗi khi…", "fix giúp") → the `aidlc:develop` skill; only asks for an explanation of what the code does → answer directly. "Review lại" belongs to this skill only when a previous review report exists or the user explicitly says to review code.
 
 ## Path variables
 
-Read `../../shared/conventions.md` (relative to this skill's directory) first. This skill uses `{steering_dir}`, `{spec_dir}`, `{detail_dir}`, `{perspective_dir}` and `{review_impact_analysis}`. The report always lives in `{detail_dir}/reviews/`.
+Read `../../shared/conventions.md` (relative to this skill's directory) first. This skill uses `{steering_dir}`, `{spec_dir}`, `{detail_dir}`, `{perspective_dir}` and `{review_impact_analysis}`. The report lives in `{report_dir}` (§ Creating the report file). The AI fixing findings and deleting code that is no longer used → per `shared/conventions.md` § Actions requiring confirmation.
 
 ---
 
@@ -31,7 +33,7 @@ The report has 3 parts. The AI generates all 3 parts in a single run; humans han
 | **Domain Review** | Generates a checklist of points only a human can confirm | Dev ticks `[x]` and records **Action** — required before creating the MR or merging |
 | **Architecture Review** | Generates a checklist of 2–4 system-level questions | The reviewer (tech lead on the MR, or the dev when the project does not use MRs) ticks `[x]` and records **Action** |
 
-Any code can be reviewed, but the report is always tied to a spec and a detail (find a matching spec; if none exists, create one — see `shared/conventions.md`).
+A repo using AIDLC (has `{specs_dir}/`): the report is tied to a spec and a detail (find a matching spec; if none exists, create one — see `shared/conventions.md`). A repo without `{specs_dir}/`: do not create a spec/detail — ask the user where to save the report (§ Creating the report file).
 
 ---
 
@@ -40,7 +42,7 @@ Any code can be reviewed, but the report is always tied to a spec and a detail (
 Each step below has a detailed section with the same number.
 
 ```
-0. Determine mode → New review (step 1) or Re-review (step R)
+0. Determine mode → New review (step 1) or Re-review (re-review-flow.md)
 1. Gather context and understand intent
 2. Choose Full / Light review
 3. Code Review → create report
@@ -51,16 +53,16 @@ Each step below has a detailed section with the same number.
 6. Generate the Architecture Review part
 7. Announce results              (once, at the end of the run)
 
-R. Re-review → update report → ❌ remaining: step 4 · no ❌ left: step 5
+R. Re-review (re-review-flow.md) → update report → ❌ remaining: step 4 · no ❌ left: step 5
 ```
 
 ---
 
 ## 0. Determine mode
 
-Determine `{spec}`, `{detail}` (step 1.2) and `{task}` (step 1.3) first, then find the latest `{detail_dir}/reviews/{task}-*.md` by the timestamp in the file name.
+Determine `{report_dir}` (step 1.2) and `{task}` (step 1.3) first, then find the latest `{report_dir}/{task}-*.md` by the timestamp in the file name.
 
-- The user reports a fix / asks for a re-review, **and** that report still has ❌ findings not `[x]` or the Domain Review / Architecture Review part still has a placeholder (Light review placeholders do not count) → **Re-review** (step R).
+- The user reports a fix / asks for a re-review, **and** that report still has ❌ findings not `[x]` or the Domain Review / Architecture Review part still has a placeholder (Light review placeholders do not count) → **Re-review**: read `re-review-flow.md` and follow it.
 - Otherwise → **New review** (step 1).
 
 ---
@@ -70,7 +72,7 @@ Determine `{spec}`, `{detail}` (step 1.2) and `{task}` (step 1.3) first, then fi
 Ask the user one short question if information that cannot be determined on your own is missing. Items already determined in step 0 (spec, detail, `{task}`) → reuse them, do not determine them again.
 
 1. **Review scope:** the file/module/PR/feature to review. If the detail has a matching `tasks.md` / `plan_*.md` / `cr_*.md` / `fixbug_*.md` → read it to get the file list. Record the current HEAD commit (the **Commit** line in the report — used when re-reviewing).
-2. **Spec and detail** (decide where the report is stored): per `shared/conventions.md` § Determine `{spec}` / § Determine `{detail}`.
+2. **Where to store the report (`{report_dir}`):** per § Creating the report file.
 3. **`{task}`:** per § Creating the report file.
 4. **Steering** (if any): read per `shared/conventions.md` § Read steering (`overview.md` + the steering of `{project}`) to learn conventions, architecture, test/lint commands. None → apply the tech stack's best practices.
 5. **Spec documents** (if any): `{detail_dir}/requirements.md`, `{detail_dir}/design.md`, `{spec_dir}/SRS.md`, `{spec_dir}/BD.md`.
@@ -224,24 +226,6 @@ A short announcement, once at the end of the run:
 
 ---
 
-## R. Re-review
-
-1. **Read the report** selected in step 0.
-2. **Determine what to check** — the diff from the commit recorded in the **Commit** line to HEAD. Report has no Commit line → ask the user for the scope of code that changed.
-3. **Re-check:**
-   - ❌ findings not yet `[x]`, and ⚠️ findings that already have an **Action**.
-   - Existing findings keep their severity. Change it only with new evidence (code changed, a new concrete scenario found) — record the reason in History.
-   - ⚠️ findings whose **Action** declines with a reasonable justification → count as passed; do not raise the severity, do not re-raise them as new findings.
-   - New code in the diff: re-run step 3.1 (test/lint), 3.3–3.5 for this part only — new findings must also pass the 3 questions in step 3.4.
-   - Resolved findings and findings unrelated to the diff stay unchanged, not re-checked.
-4. **Update the report** (same file, do not create a new file):
-   - Passed → resolve + History `Round {N} (…): passed`. Not passed → History `Round {N} (…): not passed — {reason}`.
-   - New bug → new finding, next sequence number.
-   - Update the **Commit**, **Verification**, **Not checked** lines and the summary line.
-5. Unresolved ❌ findings remain → step 4. None left → step 5 (generate the Domain Review / Architecture Review parts if they still have placeholders; if already present, keep them unchanged) → step 7. Keep the flow per the **Flow** line in the report: Light review → keep the Light review placeholders, do not generate these two parts.
-
----
-
 ## Output writing rules
 
 Applies to all content in the report — Code Review findings, the Domain Review checklist, Architecture Review suggestions.
@@ -251,7 +235,7 @@ Applies to all content in the report — Code Review findings, the Domain Review
 **Links to code:**
 
 - **Short display text:** `order_service.go:42`, or `OrderService.Create` when talking about a method. Same file name in two directories → add one parent directory level (`services/order.go:42`). Do not write the full path in the text.
-- **URL relative from the report's directory** (`{detail_dir}/reviews/`) to the file — compute it with a tool, do not count by hand: `python3 -c "import os,sys; print(os.path.relpath(sys.argv[1], sys.argv[2]))" {file} {detail_dir}/reviews`. With the default `docs/specs/{spec}/details/{detail}/reviews/`, the result starts with `../../../../../../`.
+- **URL relative from the report's directory** (`{report_dir}`) to the file — compute it with a tool, do not count by hand: `python3 -c "import os,sys; print(os.path.relpath(sys.argv[1], sys.argv[2]))" {file} {report_dir}`. With the default `docs/specs/{spec}/details/{detail}/reviews/`, the result starts with `../../../../../../`.
 - **Link only where the issue originates** — do not list every related file.
 
 ```
@@ -268,7 +252,12 @@ Applies to all content in the report — Code Review findings, the Domain Review
 
 **Template:** `templates/review-report.md`
 
-**Location:** `{detail_dir}/reviews/{task}-YYMMDD-HHmm.md` — create the directory if it does not exist.
+**Location:** `{report_dir}/{task}-YYMMDD-HHmm.md` — create the directory if it does not exist. Determine `{report_dir}`:
+
+| Repo | `{report_dir}` |
+|------|----------------|
+| Has `{specs_dir}/` (uses AIDLC) | `{detail_dir}/reviews/`; `{spec}`, `{detail}` per `shared/conventions.md` § Determine `{spec}` / § Determine `{detail}` |
+| No `{specs_dir}/` | Ask the user where to save the report, suggest `docs/reviews/`. Do not create a spec/detail on your own — in a repo not using AIDLC a spec directory is just clutter. Re-review: ask the user for the report path if not given |
 
 **Determine `{task}`** (kebab-case). Scope unclear → ask one short question.
 

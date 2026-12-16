@@ -1,5 +1,34 @@
 # Changelog
 
+## [7.0.0]
+
+### Added
+
+- **"Do not use when" section** (`SKILL.md` § Purpose): technical/detailed design and `design.md` belong to `aidlc:develop`; exporting Word files other than SRS/BD is not part of this skill.
+- **`scripts/validate_srs.py`** (`srs-flow.md` § Quality checklist, Edit Mode step 5): checks ID format per § ID Convention, IDs referenced but not defined, duplicate ID definitions, BRs not yet referenced by any FR/Validation. Comes with `scripts/test_validate_srs.py`.
+- **`OQ-NN` in § ID Convention** (`SKILL.md`).
+- **§ When to ask the user** (`srs-flow.md`): a single place for the two cases where asking is allowed (the screen name cannot be determined; the input is insufficient to infer business logic).
+
+### Changed
+
+- **BREAKING — Frontmatter/versioning uses the shared `shared/output-conventions.md`** (`srs-flow.md`, `bd-flow.md`): removed the skill's own `references/output-conventions.md`.
+- **BREAKING — SRS checklist renumbered 1–25** (`srs-flow.md`): dropped numbering starting at 6 and the missing number 23; `#13` (ID format) → `#8`, `#21` (cross-ref) → `#23`.
+- **Ask the user before installing packages, overwriting or editing SRS/BD in place** (`SKILL.md` step 3, `srs-flow.md`, `bd-flow.md` Edit Mode, `references/srs-extended-flows/wireframe-marking-flow.md`): per `shared/conventions.md` § Actions requiring confirmation, no automatic `pip install`.
+- **Requirement language now lives only in `references/br-fr-guidelines.md` §5** (`SKILL.md` § Requirement Language points to it): sentences describing system behavior (FR, NFR) do not use "must"/"shall", consistent with `requirements.md` of the `develop` skill; BRs still state "what must hold". The vague-word list is merged into §5.
+- **Trigger keywords moved into `description`** (`SKILL.md`): removed the generic keywords "technical design", "thiết kế kỹ thuật", "system design", "spec kỹ thuật" because they overlap with `design.md` of the `develop` skill.
+
+### Fixed
+
+- **Routing sent "thiết kế", "technical design" to BD mode** (`SKILL.md` § 0. Routing): only "viết/sửa BD", "basic design" remain; Detailed Design requests no longer generate `BD.md` by mistake.
+- **SRS marked missing data with a BD ID** (`srs-flow.md` STEP 1): `Missing - OI-###` → `Missing - OQ-NN`.
+- **Two conflicting rules on asking the user** (`srs-flow.md`): "the ONLY question" in STEP 0 and "ask for clarification" in Additional rules are merged into § When to ask the user.
+- **BR-C4 still mentioned `VAL`** (`references/br-fr-guidelines.md`): changed to the Validation column.
+
+### Removed
+
+- **BREAKING — `references/output-conventions.md`:** replaced by `shared/output-conventions.md`.
+- **Repeated rules** (`srs-flow.md`): "do not ask the user" (4 places), "one screen per file" (3 places) now appear in one place only.
+
 ## [6.0.0]
 
 ### Changed

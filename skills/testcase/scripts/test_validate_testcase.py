@@ -59,6 +59,20 @@ class ValidateTest(unittest.TestCase):
         errors, _ = validate(doc(tc("001")))
         self.assertTrue(any("has only 1 test case" in e for e in errors))
 
+    def test_coverage_against_source(self):
+        source = "| FR-01 | Đăng nhập |\n| FR-02 | Quên mật khẩu |\n| BR-001 | Khóa sau 5 lần |\n### Requirement 3: Ghi nhớ\n"
+        content = doc(tc("001"), tc("002", p=1, title="Sai mật khẩu")).replace(
+            "## Test Cases", "## Open Questions\n\n- FR-02 chưa có màn hình\n\n## Test Cases")
+        content = content.replace("- **Requirement:** FR-01", "- **Requirement:** FR-01, Requirement 3.2", 1)
+        errors, info = validate(content, [source])
+        self.assertEqual(errors, ["BR-001: not covered by any active TC and not in Open Questions"])
+        self.assertIn("Coverage: 2/4 requirements, 1 in Open Questions", info)
+
+    def test_coverage_with_ids_only(self):
+        errors, info = validate(doc(tc("001"), tc("002", p=1, title="Sai mật khẩu")), ids=["FR-01", "FR-05"])
+        self.assertEqual(errors, ["FR-05: not covered by any active TC and not in Open Questions"])
+        self.assertIn("Coverage: 1/2 requirements, 0 in Open Questions", info)
+
 
 if __name__ == "__main__":
     unittest.main()

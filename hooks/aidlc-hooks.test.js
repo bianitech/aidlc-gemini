@@ -108,3 +108,33 @@ test('stop suggests review and steering check on code edit, respects continuatio
   });
   assert.deepEqual(res2, {});
 });
+
+test('retro log .yml inside retro_dir is not treated as code', () => {
+  const repo = makeTempRepo(true);
+  const transcript = path.join(repo, 'transcript.jsonl');
+  fs.writeFileSync(transcript, '');
+  const pre = runHook('pre-tool-use', {
+    conversationId: `test-retro-pre-${Date.now()}`,
+    cwd: repo,
+    transcriptPath: transcript,
+    toolCall: { name: 'write_file', args: { Path: path.join(repo, 'docs', 'retro', '2026-12-16-abc.yml') } },
+  });
+  assert.deepEqual(pre, {});
+
+  const stopFor = (file, suffix) => {
+    const lines = [
+      { type: 'USER_INPUT', source: 'USER_EXPLICIT', content: 'write file' },
+      { type: 'PLANNER_RESPONSE', tool_calls: [{ name: 'write_file', args: { Path: JSON.stringify(file) } }] },
+    ];
+    fs.writeFileSync(transcript, lines.map((l) => JSON.stringify(l)).join('\n') + '\n');
+    return runHook('stop', {
+      conversationId: `test-retro-stop-${suffix}-${Date.now()}`,
+      cwd: repo,
+      transcriptPath: transcript,
+      continuationActive: false,
+      terminationReason: 'NO_TOOL_CALL',
+    });
+  };
+  assert.deepEqual(stopFor(path.join(repo, 'docs', 'retro', 'x.yml'), 'retro'), {});
+  assert.match(stopFor(path.join(repo, 'ci.yml'), 'ci').reason, /Review:/);
+});

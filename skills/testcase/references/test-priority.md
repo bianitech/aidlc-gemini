@@ -46,11 +46,3 @@
 
 - Maximum: P0
 - Minimum: P3
-
-## Regression Test Mapping
-
-| Priority | Regression Set | When to run |
-|----------|---------------|--------------|
-| P0 | Smoke Test | Every build |
-| P0 + P1 | Core Regression | Daily / each test submission |
-| All | Full Regression | Before release |

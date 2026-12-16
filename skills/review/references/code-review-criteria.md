@@ -56,11 +56,8 @@ Applies only when there is a requirement source (`tasks.md` → `requirements.md
 
 **Where AI often goes wrong:** leaves credentials in code, skips validation, logs sensitive data.
 
-- Are there credentials, secrets, or tokens in code, comments, string literals, or logs?
 - Is external input validated at the right layer per the design?
-- Is there SQL injection, path traversal, XSS, mass assignment, insecure deserialization?
-- Are permission checks (authentication/authorization) present everywhere they are needed?
-- Do logs contain passwords, tokens, sessions, PII?
+- Are permission checks present on every new endpoint/handler — including handlers the AI added beyond the list in the spec?
 
 ## 6. Performance
 
@@ -80,12 +77,10 @@ Judge against the **Assumed load** line: slow or broken at that load → ❌ Req
 
 **Where AI often goes wrong:** forgets to log at important points, or logs too much.
 
-- When an error happens in production, are logs sufficient to debug (input, output, error detail at important points)?
-- Is the log level appropriate (info / warn / error)?
+- Do logs follow the format, level and logging points defined in steering/`design.md`?
 
 ## 8. Dependency
 
 **Where AI often goes wrong:** adds a library when the existing stack already does the job, uses wildcard versions.
 
-- Is the new dependency really needed, or can the existing stack already do it?
-- Is the version pinned specifically (no `*`, `latest` — unless steering allows it)?
+- Is the new dependency in the Approved Libraries of steering `tech.md`, or can the existing stack already do it?

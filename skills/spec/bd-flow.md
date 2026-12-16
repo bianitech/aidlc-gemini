@@ -166,7 +166,7 @@ Do not ask the user about the overall architecture — propose the solution your
 
 Read the template `./templates/BD.md` → generate the content.
 
-Frontmatter — per the conventions in `./references/output-conventions.md`:
+Frontmatter — per the conventions in `shared/output-conventions.md` §1:
 - `srs-ref`: path to the corresponding SRS file (e.g., `{spec_dir}/SRS.md`)
 - `name`: `bd-{spec}` (kebab-case)
 
@@ -337,11 +337,11 @@ When the skill detects that `{spec_dir}/BD.md` already exists, or the user asks 
    - Architecture changes → II.1 and possibly III
    - SRS adds/modifies SEC-NN → V.2; NFR metric → V.3 or V.4
    - A change creates a new trigger (DB, API, batch, external service…) → rerun the trigger-determination part of STEP 0 for the changed part
-4. **Modify** — edit `BD.md` directly (do not create a new file unless the user asks), only the sections from steps 2–3, written per the STEP 1 guidance for the corresponding section.
+4. **Modify** — edit `BD.md` directly (do not create a new file unless the user asks; before the first write, follow `shared/conventions.md` § Actions requiring confirmation), only the sections from steps 2–3, written per the STEP 1 guidance for the corresponding section.
    - IDs: keep BD-IF-NN, BD-RISK-NN, BD-OI-NN unchanged; new items continue the numbering; deleting an item → delete every reference to that ID.
    - Newly arising undecided values → add an Open Issue; an Open Issue that has been decided → update the related content.
 5. **Check** — run the STEP 2 checklist for the modified sections and the affected sections; #30–#33 (cross-ref and traceability with the SRS) are run for the whole file. If any item fails → go back to step 4.
-6. **Bump version** — update `version` in the frontmatter per `./references/output-conventions.md`.
+6. **Bump version** — update `version` in the frontmatter per `shared/output-conventions.md` §2.
 7. **Present to the user** — list the modified sections, the affected sections updated accordingly, and new / closed Open Issues.
 
 **GATE Edit:** User approved.

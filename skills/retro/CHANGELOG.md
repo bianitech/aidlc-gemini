@@ -2,6 +2,21 @@
 
 Records notable changes to the `aidlc-retro` skill. The format is based on [Keep a Changelog](https://keepachangelog.com/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [2.1.0]
+
+### Added
+
+- **Direct feedback mode** (`SKILL.md` § Direct feedback): the user's feedback on an aidlc skill is written straight to `{retro_dir}/feedback.md`, not through the retro log — previously the keyword "feedback for a skill" had no matching flow.
+- **"Do not use when" section** (`SKILL.md` § Overview): sprint retro meetings, postmortems, lessons learned about the project in general.
+
+### Changed
+
+- **Trigger keywords moved into `description` and made more specific** (`SKILL.md`): dropped standalone "retro", "rút kinh nghiệm" so sprint retro meetings are not picked up by mistake.
+
+### Fixed
+
+- **Hook treated retro log `.yml` as code** (`hooks/aidlc-hooks.js`): files in `{retro_dir}` are no longer blocked by the steering gate and no longer trigger a review reminder as if code had just been edited.
+
 ## [2.0.0]
 
 ### Added

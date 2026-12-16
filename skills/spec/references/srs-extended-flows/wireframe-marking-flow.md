@@ -69,7 +69,7 @@ python3 <skill-dir>/scripts/mark_html.py \
   "{spec_dir}/wireframes/[{WF_ID}]_{wireframe}_marked.html"
 ```
 
-Requires: `pip install beautifulsoup4`
+The script needs the `beautifulsoup4` package; missing → ask the user before installing (`shared/conventions.md` § Actions requiring confirmation).
 
 ---
 

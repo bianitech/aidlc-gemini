@@ -6,9 +6,9 @@
 
 ---
 
-## 0. Gate — Check before reviewing code
+## 0. Reviewer's gate — the AI does not apply it
 
-_Mandatory. If not satisfied, return it to the dev to complete — do not continue reviewing._
+_For the reviewer when opening the report on the MR: if not satisfied, ask the dev to complete it before reviewing. The AI generates the Architecture Review part while the dev has not done the Domain Review yet, so it **does not use this gate to stop** — it still generates questions per § How the AI generates suggestions._
 
 - The change includes all deliverables required by team rules (changelog, migration script, config update, related documentation…).
 - The dev has completed the Domain Review part and CI passes.
@@ -40,8 +40,7 @@ Applies when the diff changes layer/module boundaries, introduces a new pattern,
 
 Applies when the diff has new queries, data processing, or I/O-heavy code.
 
-- Will this query or computation scale when data volume and traffic grow significantly?
-- Is there a potential bottleneck that only appears when the system is under real load?
+- Is this query or computation still correct when data volume and traffic exceed the **Assumed load** in the report?
 - Does the caching strategy (if any) avoid stale data?
 
 ### Security (Independent Review)
@@ -50,7 +49,6 @@ Applies when the diff has a new endpoint, auth logic, or handles sensitive data.
 
 - Is auth/authorization at the right level — not over-permissive, not under-restrictive?
 - Does the API return sensitive information the client does not need?
-- Has the OWASP Top 10 been considered for this endpoint/flow?
 
 ### API & Contract Stability
 
@@ -78,5 +76,4 @@ Applies when the diff adds a new feature or changes an important processing flow
 
 Applies when the diff introduces a new abstraction, a new pattern, or complex non-obvious logic.
 
-- Is the new pattern documented so the team can follow it consistently?
-- Can a new member understand and maintain this flow within a reasonable time?
+- Is the new pattern documented (steering or comments) so the team can follow it consistently?

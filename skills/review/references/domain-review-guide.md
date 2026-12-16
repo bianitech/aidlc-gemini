@@ -2,10 +2,7 @@
 
 > These are the points **only a human can confirm** — either because they require running the real app, or because they require business context the AI does not have. They are also the places AI often gets wrong, so the dev must check them personally.
 
-**How to use:**
-- Not every group applies. Groups A and C are always checked; B only when there is a DB change (the AI has pre-filtered — see the filter table in SKILL.md § 5. Domain Review).
-- When `{review_impact_analysis}` = `true`: before all groups, the Domain Review part opens with **confirming the impact scope** the AI analyzed: compare it and correct it if wrong or incomplete.
-- The AI may add 1–3 dynamic items depending on the risk of the code under review.
+**How to use:** which groups go into the report, the maximum number of items and dynamic items: SKILL.md § 5. Domain Review. When there is an item **confirming the impact scope** (`{review_impact_analysis}` = `true`), the dev compares it with the impact scope table the AI analyzed and corrects it if wrong or incomplete.
 
 ## Group A — Business correctness & integration
 

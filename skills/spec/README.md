@@ -21,6 +21,10 @@ spec/
 ├── templates/
 │   ├── SRS.md                        # SRS output template
 │   └── BD.md                         # BD output template
+├── scripts/
+│   ├── validate_srs.py               # Checks ID format, orphan IDs, unreferenced BRs
+│   ├── export_doc.py                 # DOCX export
+│   └── mark_html.py, mark_excalidraw.py  # Mark UI Component IDs on wireframes
 └── references/
     ├── br-fr-guidelines.md           # Definitions, writing rules, checklist for BR/FR
     ├── srs-examples.md               # Good/Bad examples for BR, FR, UI, NFR

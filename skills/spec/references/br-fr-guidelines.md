@@ -171,9 +171,10 @@ FRs enforcing BR-001:
 
 ## 5. Requirement language
 
-- Sentences in BR / FR / NFR are **mandatory** by default. Write short affirmative statements ("The system displays ERR-001"); there is no need to repeat "must" in every Main Flow step.
-- Do not use "should", "may", "is expected to", "usually" with the system as subject. If uncertain → `[ASSUMPTION]` + Open Question.
+- Sentences in BR / FR / NFR are **mandatory** by default. Sentences describing system behavior (FR, NFR) are written as affirmative statements with plain verbs ("The system displays ERR-001"), without "must" / "shall" — the same convention as `requirements.md` of the `develop` skill, so requirements extracted from the SRS do not need rewriting. A BR is a policy, so it states "what must hold" (e.g. "Orders ≥ 10,000,000 VND must be approved by a manager").
+- Do not use "should", "may", "is expected to", "usually" with the system as subject. If uncertain → `[ASSUMPTION]` + Open Question (SRS) or Open Issue (BD).
 - "The user can / may …" is valid when describing a user's right.
+- Do not use vague words ("fast", "efficient", "user-friendly", "reasonable", "appropriate") without an accompanying number or definition.
 
 ---
 
@@ -188,7 +189,7 @@ Used in STEP 3 and Edit Mode of `srs-flow.md`. Performed internally — do not p
 | BR-C1 | Each BR is a business policy / constraint; it does not describe what the system, UI or API does (§2.1, §2.4). |
 | BR-C2 | BRs are not split by option / case / state; no BRs with duplicate meaning; no BR created just to have a reference ID (§2.2). |
 | BR-C3 | Scope, condition, boundary, AND/OR, formula and exception are clear; no undefined vague words (§2.3). |
-| BR-C4 | Each BR is referenced by at least one FR or VAL. A BR that nothing references → a missing FR or a redundant BR. |
+| BR-C4 | Each BR is referenced by at least one FR or the Validation column. A BR that nothing references → a missing FR or a redundant BR. |
 | BR-C5 | Each BR has a Source. |
 
 **FR**
