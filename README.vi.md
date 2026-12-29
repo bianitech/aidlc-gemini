@@ -45,6 +45,8 @@ Plugin `aidlc` hướng đến xử lý bài toán tổng quát: một hệ th�
 
 > Lưu ý: plugin vẫn hoạt động bình thường với dự án đơn lẻ (chỉ một project). Khi đó `overview.md` chỉ liệt kê một project và mỗi spec chỉ có một detail.
 
+**Bản gọn cho dự án đơn: `aidlc-lite`.** Không tạo SRS / BD, không chia theo project hay detail, mọi tài liệu của một feature nằm chung một thư mục. Plugin này nằm ở repo riêng: [aidlc-lite-gemini](https://github.com/bianitech/aidlc-lite-gemini). Mỗi dự án chỉ bật một trong hai plugin.
+
 ### Các skill
 
 Plugin gồm 5 skill, mỗi skill phụ trách một nhóm công việc trong quy trình (chi tiết phase ở mục 1.3, cách dùng ở mục 5):

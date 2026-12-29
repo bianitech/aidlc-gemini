@@ -45,6 +45,8 @@ The `aidlc` plugin targets a general problem: a system usually consists of sever
 
 > Note: the plugin works just as well for a single-project system. In that case `overview.md` lists only one project and each spec has only one detail.
 
+**Lightweight version for a single project: `aidlc-lite`.** No SRS / BD, no split by project or detail, and all documents of a feature live in one directory. The plugin lives in its own repo: [aidlc-lite-gemini](https://github.com/bianitech/aidlc-lite-gemini). Enable only one of the two plugins per project.
+
 ### Skills
 
 The plugin has 5 skills, each covering one group of work in the process (phases in section 1.3, usage in section 5):
