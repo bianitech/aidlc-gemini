@@ -64,7 +64,7 @@ When a skill/flow says "read steering": read `{steering_dir}/overview.md` and `{
     └── details/
         └── {detail}/                    ← {detail_dir}
             ├── requirements.md          # skill develop — spec flow
-            ├── design.md                # equivalent to TDD / Detailed Design
+            ├── design.md
             ├── tasks.md
             ├── plan_{plan}.md           # skill develop — quick flow plan
             ├── fixbug_{bug}.md          # skill develop — quick flow fixbug

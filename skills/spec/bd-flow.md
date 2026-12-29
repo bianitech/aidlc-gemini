@@ -142,19 +142,7 @@ Do not ask the user about the overall architecture — propose the solution your
    - BR list → determine business constraints that affect the solution
    - NFR/SEC/PERF → determine non-functional requirements that need a solution
    - Data entities → determine the DB Design scope
-3. **Determine triggers for conditional sections:**
-   - Does the feature have a technical/business challenge? → Write I.2 (Challenges / Problems)
-   - Complex module with many layers? → Write III.1 (Layer Architecture)
-   - Significant DB changes/usage? → Write III.2 (DB Design)
-   - New or changed APIs? → Write III.3 (API Design)
-   - Any batch/job? → Write III.4 (Batch / Job Design)
-   - External service dependency? → Write III.5 (Other Services)
-   - SEC-NN in NFR? → Write V.2 (Security Notes / Solutions)
-   - NFR has performance metrics? → Write V.3 (Performance Notes / Solutions)
-   - NFR has availability/scalability metrics? → Write V.4 (Scalability & Availability)
-   - Legacy system needs migration? → Write Migration Strategy in III.2
-   - Flow has transaction/partial failure risk? → Write 4.x.6 (Transaction Design) in that flow
-   - Flow has concurrency risk? → Write Concurrency Strategy in 4.x.6 of that flow
+3. **Determine conditional sections:** read `./templates/BD.md` and check it against the items marked `**[CONDITIONAL]**` — keep only sections with an actual trigger from the SRS, drop headings with no content entirely.
 
 **GATE 0:** SRS has been read. Triggers for conditional sections have been determined.
 
@@ -162,103 +150,11 @@ Do not ask the user about the overall architecture — propose the solution your
 
 ### STEP 1: Generate BD
 
-> **MANDATORY.** Output MUST match the template structure. Template = CONTRACT.
+> **MANDATORY.** Output MUST match the structure and the per-section filling guidance in `./templates/BD.md` (Template = CONTRACT).
 
-Read the template `./templates/BD.md` → generate the content.
-
-Frontmatter — per the conventions in `shared/output-conventions.md` §1:
-- `srs-ref`: path to the corresponding SRS file (e.g., `{spec_dir}/SRS.md`)
-- `name`: `bd-{spec}` (kebab-case)
-
-**Generation order must go from general → detailed:**
-
-```
-I. Overview
-  ↓
-II. Solution
-  ↓
-III. Design
-  ↓
-V. Risks
-```
-
-#### I. Overview [MANDATORY]
-
-**I.1 Tasks to Perform [MANDATORY]:**
-- List by business function, using terminology from the SRS
-- Each item is 1 task with business meaning, under 200 characters
-- Do not include implementation details here (no API calls, DB inserts, service calls)
-
-**I.2 Challenges / Problems [CONDITIONAL: has a technical/business challenge]:**
-- Only create when the feature has problems that require the dev to provide a technical solution
-- Skip if the feature is just simple CRUD with no significant challenge
-- Describe the PROBLEM — what is difficult, why a solution is needed
-- Do not include solutions here; solutions are presented in Part II
-
-#### II. Solution [MANDATORY]
-
-**II.1 High-Level Solution [MANDATORY]:**
-
-This is the most important part for the customer and the BrSE — it answers "given the requirements and problems above, how will the dev solve it overall?"
-
-- **II.1.1 Solution Overview:** Mermaid diagram showing the architecture and how the components work together. The diagram must show: who initiates processing, the key components involved, where data flows, which external systems are called, which DB/message/batch are involved if any. Do not include class/method/variable in the diagram.
-- **II.1.2 Solution Description:** Brief description of how the system operates. Focus on how it solves the problem, do not repeat requirements from the SRS.
-- **II.1.3 Flow Overview:** Summary table of the flows described in detail in II.4. Each flow can be traced back to its corresponding FR when needed.
-
-**II.2 Deployment Platform [MANDATORY]:**
-
-Describe what is needed for the solution to run. Do not just list technologies — answer "what is needed for this solution to work?"
-
-- Application/server to deploy
-- Database to use
-- Cache/message queue/storage if any
-- External services to connect to
-- Related environments
-- Important technical configuration with real values (do not use `${CONFIG}`)
-- If a value is not yet decided → put it in Open Issues instead of a placeholder
-
-**II.3 Data Object List [MANDATORY]:**
-
-Table listing the participating entities, their role and changes in the feature. Each entity references DB Design or API Design if present. No need to repeat the whole structure — a reference is enough.
-
-**II.4 Processing Flow Details [MANDATORY]:**
-
-Each flow is an independent unit. All information related to a flow (data, transaction, error) lives inside that flow, not split into a separate chapter.
-
-**4.x.1 Purpose:**
-- Describe what business problem the flow solves
-- Reference FR/BR if needed (e.g., `SRS: FR-01, BR-02`)
-
-**4.x.2 Happy Case [MANDATORY]:**
-- Mermaid `sequenceDiagram` (when interaction needs to be shown) or `flowchart` (when decisions need to be shown)
-- After the diagram, briefly explain the key steps
-- Do not narrate every line of the diagram
-
-**4.x.3 Related Data [MANDATORY]:**
-- Only describe data that changes in the flow
-- Table: Object / Before processing / After processing
-- Use real business values (not `${STATUS}` — write `CONFIRMED`)
-- State Machine: only when the entity truly has many states or noteworthy state transition logic
-
-**4.x.4 Related APIs [CONDITIONAL: flow has API calls]:**
-- Only APIs actually used in this flow
-- Table: API / Method / Purpose
-- Key fields if clarification is needed (not the full schema)
-
-**4.x.5 Related Batch / Job [CONDITIONAL: flow has a batch/job]:**
-- What the job does, when it runs, input, output, key retry/error handling
-
-**4.x.6 Transaction Design [CONDITIONAL: flow has a transaction or partial failure risk]:**
-
-- **Transaction Boundary:** Transaction scope in plain language — state clearly which operations are in the same transaction and the consequences on failure.
-- **Exception Flow:** Which steps can fail, what state the data is in on failure, how the system handles it.
-- **Retry / Fallback [only when present]:** With specific values if decided; if not → put in Open Issues.
-- **Concurrency Strategy [only when there is race condition risk]:** Describe the problem (what two requests update at the same time) and how business correctness is ensured. Do not just name the technique — explain why that technique solves the problem.
-
-**4.x.7 Error Case [MANDATORY]:**
-- Only list important errors that affect the flow
-- Table: Scenario / Cause / Handling
-- If error handling is complex → describe further or link to a separate flow
+- Frontmatter per `shared/output-conventions.md` §1 (`name: bd-{spec}`, `srs-ref: {spec_dir}/SRS.md`).
+- Generate from general → detailed: **I. Overview → II. Solution → III. Design → V. Risks**.
+- Detailed filling rules for each section (I–V, including 4.x.1–4.x.7) live directly in `./templates/BD.md`.
 
 **GATE 1:** The BD has generated all sections per the triggers in STEP 0. Quality checks are done in STEP 2.
 
@@ -325,11 +221,11 @@ If there are issues → fix → run again. If PASS → present the output to the
 
 ## Edit Mode — Modify an existing BD
 
-When the skill detects that `{spec_dir}/BD.md` already exists, or the user asks to modify/update the BD. How to write content comes from STEP 1; the check criteria come from the STEP 2 checklist.
+When the skill detects that `{spec_dir}/BD.md` already exists, or the user asks to modify/update the BD. How to write content comes from `./templates/BD.md`; the check criteria come from the STEP 2 checklist.
 
 ### Edit process
 
-1. **Read context** — `{spec_dir}/BD.md`, `{spec_dir}/SRS.md`, `{perspective_dir}/BD.md` (if present — apply per `shared/conventions.md` § Perspective).
+1. **Read context** — `{spec_dir}/BD.md`, `{spec_dir}/SRS.md`, `./templates/BD.md`, `{perspective_dir}/BD.md` (if present — apply per `shared/conventions.md` § Perspective).
 2. **Determine changes** — from the user's request, or from the parts of the SRS that have changed since the BD was written (compare the FR/BR/SEC/NFR the BD references against the current SRS). Classify each point: modify existing · add new · delete.
 3. **Analyze impact** — from each change, build a list of affected sections:
    - SRS adds/modifies an FR → add/modify the flow in II.4 and the II.1.3 table
@@ -337,7 +233,7 @@ When the skill detects that `{spec_dir}/BD.md` already exists, or the user asks 
    - Architecture changes → II.1 and possibly III
    - SRS adds/modifies SEC-NN → V.2; NFR metric → V.3 or V.4
    - A change creates a new trigger (DB, API, batch, external service…) → rerun the trigger-determination part of STEP 0 for the changed part
-4. **Modify** — edit `BD.md` directly (do not create a new file unless the user asks; before the first write, follow `shared/conventions.md` § Actions requiring confirmation), only the sections from steps 2–3, written per the STEP 1 guidance for the corresponding section.
+4. **Modify** — edit `BD.md` directly (do not create a new file unless the user asks; before the first write, follow `shared/conventions.md` § Actions requiring confirmation), only the sections from steps 2–3, written per the guidance in `./templates/BD.md`.
    - IDs: keep BD-IF-NN, BD-RISK-NN, BD-OI-NN unchanged; new items continue the numbering; deleting an item → delete every reference to that ID.
    - Newly arising undecided values → add an Open Issue; an Open Issue that has been decided → update the related content.
 5. **Check** — run the STEP 2 checklist for the modified sections and the affected sections; #30–#33 (cross-ref and traceability with the SRS) are run for the whole file. If any item fails → go back to step 4.

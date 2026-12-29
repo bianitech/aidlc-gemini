@@ -88,97 +88,14 @@ Done internally, not presented to the user. Before writing the SRS, the result m
 
 ### STEP 2: Generate SRS
 
-> **MANDATORY.** Output MUST match the template structure. Template = CONTRACT.
+> **MANDATORY.** Output MUST match the structure and the per-section filling guidance in `./templates/SRS.md` (Template = CONTRACT).
 
-> All definitions, grouping rules, examples and checklists for BR/FR are in `./references/br-fr-guidelines.md`. Read this file before writing BR/FR. Do not repeat that content in the SRS flow.
+Before writing:
+- Read `./templates/SRS.md` — detailed filling rules for each section (1–7) live directly in the template.
+- Read `./references/br-fr-guidelines.md` — the single source on BR/FR writing rules (§2–§4).
+- If the user provides wireframe files (HTML, Excalidraw, image, Figma, PDF) → run `./references/srs-extended-flows/wireframe-marking-flow.md` right after assigning WF-IDs, **before** building the UI Components table (UI-NN must match the order assigned on the wireframe).
 
-Read the template `./templates/SRS.md` → generate content following its 7-section structure exactly:
-
-#### Section 1 — Overview
-
-**1.1 Customer Request:**
-- The core wish or change the customer is requesting.
-- The business problem or goal to be solved.
-- The affected objects or functions.
-- Use business language, easy to understand for non-technical people.
-- Do not turn each UI detail or each handling case into a separate customer request.
-- **Do not repeat this content in every following section** — only reference it when truly needed.
-
-**1.2 Scope / Impact:**
-- Affected screens, functions or modules.
-- Related data objects or user groups.
-- Existing functions that need adjustment; new functions to be added — only at the **major function** level. Do not list each case, sub-step or individual operation — those details belong in FR, BR, or UI > Behavior.
-- Related systems / modules that the screen/feature depends on or interacts with (if any).
-- What is out of scope, if anything.
-- Describe only scope and impact, do not write handling details.
-
-**1.3 Definitions:**
-- Only define terms, keywords and abbreviations that need explanation.
-- Do not put business logic, FRs, handling conditions or validation rules into Definitions.
-- Keep keywords from the input as-is — do not replace, translate or rename them without a basis.
-- Only create an entry when truly needed; do not create entries for common words.
-
-**1.4 Navigation:**
-- URL (if web), menu path.
-- **Screen Flow:** only describe navigation between screens/pages — do not describe UI interaction inside a screen.
-
-**1.5 Access Control:**
-- Authentication + authorization. Describe only access conditions, do not repeat detailed business logic.
-
-**1.6 References:**
-- Links to related documents.
-
-#### Section 2 — Business Rules
-
-Render as a **markdown table**: `ID | Rule | Source | Note`
-
-- Write per `./references/br-fr-guidelines.md` §2 and §4.
-- Source: state the origin clearly (URD section X, ticket #Y, user request, or `[ASSUMPTION]`).
-- No business constraints → write "None", do not create BRs just to fill the section.
-
-#### Section 3 — Screen Specification
-
-Specify **per screen**: each wireframe gets a sub-section `### 3.N WF-NN: {Screen name}`, inside which the order is **Wireframe → UI Components → Functional Requirements** for that screen. The reader finishes one screen (image → components → processing) before moving on to the next screen.
-
-- **Wireframe:** `ID | Desc | Version | Format | Reference / Image | Note` — one row for the sub-section's WF.
-  - The user provides wireframe files (HTML, Excalidraw, image, Figma, PDF) → run `./references/srs-extended-flows/wireframe-marking-flow.md` right after assigning the WF-ID, **before** building the UI Components table — the UI-NN in the table must match the order assigned on the wireframe.
-- **UI Components:** `ID | Desc | Label | Value | Control type | Format | Validation | Behavior | Note`
-  - Granularity: A sub-element with its own Desc/Format/Behavior → must be a separate UI-NN row.
-  - Format: Describe only the **data** format. Do not write CSS/visual style.
-  - Validation: input constraints of the control, one rule per line `{Trigger}: {Condition} → ERR-xxx`, separated by `<br>`. Control with no constraints → leave empty.
-- **Functional Requirements:** `ID | Trigger | Main Flow | Alternative / Error | Source | Note`
-  - Write per `./references/br-fr-guidelines.md` §3 and §4.
-  - The Main Flow column uses `<br>` between numbered steps.
-  - An FR is placed under the screen where its trigger occurs (even when the result moves to another screen).
-
-General rules:
-- UI-NN and FR-NN are numbered **continuously across screens** — do not restart from 01 for each WF.
-- No wireframe → each screen is still a sub-section `### 3.N {Screen name}`, without the Wireframe table.
-- FRs not attached to any screen (timer, batch, system event) → final sub-section `### 3.N Common Processing`, containing only the FR table.
-
-#### Section 4 — Error Messages
-
-Render as a **markdown table**: `ID | Message | Note` — the list of messages shared by all screens, placed after all FRs. The Validation column and FRs only reference the ERR-ID.
-
-#### Section 5 — Non-functional Requirements (optional)
-
-- Write only when the input contains a specific NFR requirement. None → omit Section 5, do not add NFRs just to fill the section.
-- Each NFR has a metric (ms, %, times...), a measurement context and a verification method; only use metrics the user can perceive. No metric yet → OQ.
-- Render: Performance, Security, Logging & Auditing, Monitoring & Alerting, Availability, Compatibility.
-
-#### Section 6 — Appendix
-
-- Contains only truly necessary supplementary information: supplementary reference, mapping, Technical Appendix.
-- **Do not repeat, restate or copy BRs/FRs already complete in the main sections.**
-- May be left empty if there is no suitable supplementary content.
-
-#### Section 7 — Open Questions
-
-- List of unanswered questions + proposals requiring user confirmation.
-- Each item: `ID | Question / Proposal | Related to | Answer`
-- The SRS is **not considered complete** while there are unanswered Open Questions.
-
-**GATE 2:** The SRS has been generated with all 7 sections per the template. Quality checks are performed in STEP 3.
+**GATE 2:** The SRS has been generated with all 7 sections per the template (Section 5 only when the input has NFRs). Quality checks are performed in STEP 3.
 
 ---
 
@@ -300,7 +217,7 @@ Each piece of information must have one primary location in the SRS. Other secti
 | Content | Primary location | Do not repeat in |
 |----------|--------------|---------------------|
 | The customer's wish | 1.1 Customer Request | Every BR, UI, FR |
-| Impact scope, major functions, related systems | 1.2 Scope / Impact | Each FR's details, re-listing all cases |
+| Impact scope, major functions, related external systems (if any) | 1.2 Scope / Impact | Each FR's details, re-listing all cases, data objects |
 | Navigation between screens | 1.4 Navigation / Screen Flow | UI Behavior |
 | Login conditions, access permissions | 1.5 Access Control | Repeated in every FR if not needed |
 | Terms | 1.3 Definitions | Repeated definitions in each section |
@@ -358,7 +275,7 @@ The script checks #8 (ID format) and #23 (IDs referenced but not defined, duplic
 | 14 | **User-facing cleanliness** — No class/method/variable/enum/internal state names in Rule/Behavior/Value/Desc/Note/Main Flow. Technical field names → business meaning. |
 | 15 | **Code references correctly partitioned** — Code references only appear in the `Source` field. |
 | 16 | **Config values and metrics** — Timeouts/thresholds/limits affecting behavior are expressed as actual values. NFRs only contain metrics the user can perceive. |
-| 17 | **Scope granularity** — 1.2 Scope / Impact only lists major functions, not sub-steps or individual operations. |
+| 17 | **Scope / Impact follows the template rules** — 1.2 only lists major functions, no "Data objects", internal screens are not repeated as external systems, Out of scope only for points prone to misunderstanding. |
 | 18 | **Definitions purity** — Contains only definitions of terms/keywords/abbreviations. No business logic or validation rules. Keywords from the input are not renamed. |
 | 19 | **Screen Flow scope** — Only describes navigation between screens/pages. No UI interaction inside a screen. |
 | 20 | **Appendix non-redundancy** — The Appendix does not repeat or restate FRs/BRs from the main sections. |
@@ -403,11 +320,11 @@ Read when: you need to check the output format, or when unsure how to write a ce
 
 ## Edit Mode — Edit an existing SRS
 
-When the skill detects that `{spec_dir}/SRS.md` already exists, or the user asks to edit/update the SRS. How to write content comes from STEP 2; check criteria come from § Quality checklist.
+When the skill detects that `{spec_dir}/SRS.md` already exists, or the user asks to edit/update the SRS. How to write content comes from `./templates/SRS.md`; check criteria come from § Quality checklist.
 
 ### Edit process
 
-1. **Read context** — `{spec_dir}/SRS.md`, `{perspective_dir}/SRS.md` (if present — apply per `shared/conventions.md` § Perspective), `./references/br-fr-guidelines.md`.
+1. **Read context** — `{spec_dir}/SRS.md`, `./templates/SRS.md`, `{perspective_dir}/SRS.md` (if present — apply per `shared/conventions.md` § Perspective), `./references/br-fr-guidelines.md`.
 2. **Identify changes** — compare the user's request / new input with the current SRS. Classify each point: edit an existing item · add a new requirement · delete an item. Unclear points → mark them per STEP 1 (§ When to ask the user).
 3. **Impact analysis** — from each change, list the affected items:
    - Edit a BR → every FR/Validation referencing that BR-ID
@@ -416,7 +333,7 @@ When the skill detects that `{spec_dir}/SRS.md` already exists, or the user asks
    - Edit an FR → UI Behaviors pointing to that FR
    - Add/remove a field → UI (including Validation) + corresponding ERR
    - Add a new requirement → run STEP 1 only for the added part, to determine the BR/FR/UI to create and the screen (WF sub-section) to place it in
-4. **Edit** — edit `SRS.md` directly (do not create a new file unless the user asks; before the first write, follow `shared/conventions.md` § Actions requiring confirmation), only the items from steps 2–3, written per the STEP 2 guidance for the corresponding section.
+4. **Edit** — edit `SRS.md` directly (do not create a new file unless the user asks; before the first write, follow `shared/conventions.md` § Actions requiring confirmation), only the items from steps 2–3, written per the guidance in `./templates/SRS.md`.
    - IDs: keep old IDs; new items continue the numbering; deleting an item → delete every reference to that ID, do not leave "orphan" IDs.
    - An SRS in the old structure (separate `VAL-NN` Validations table, UI/FR not split per screen) → keep the old structure, only convert to the current template structure when the user asks.
    - Open Questions: new unclear points → add an OQ; an OQ that has been answered → fill in the Answer column and update the related content.

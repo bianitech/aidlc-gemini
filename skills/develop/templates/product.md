@@ -105,7 +105,7 @@ List external integrations so AI knows boundaries when calling/receiving data fr
 **In-scope** — this system is responsible for:
 -
 
-**Out-of-scope** — this system does NOT handle:
+**Out-of-scope** *(drop entirely if none — only list items easily mistaken as handled by this system; do not list obvious items)*:
 -
 
 **External integrations:** *(remove if none)*
@@ -142,4 +142,4 @@ Questions needing user confirmation before considering product.md as approved.
 If none remain: write "None."
 -->
 
--
+- **OQ-01:** {Question}

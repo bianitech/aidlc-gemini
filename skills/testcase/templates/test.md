@@ -17,7 +17,7 @@ status: draft
 {3–6 bullet summary of the requirement}
 
 <!-- ## Open Questions — add this section only when there are gaps not yet confirmed by the user -->
-<!-- **[OQ-XXX]** Question + related requirement + why a test case cannot be written. -->
+<!-- - **OQ-XX:** Question + related requirement + why a test case cannot be written. -->
 <!-- Do not write test cases for requirements still in Open Questions -->
 
 <!-- STATIC SECTION — keep the structure as-is; translate all content into the test case language -->
@@ -57,7 +57,7 @@ Combine multiple methods with `+`, for example: `EP+BVA`, `ST+EG`.
 
 ## Test Coverage Strategy
 
-{Coverage areas, methods used, skipped groups and reasons}
+{Coverage areas, methods used; only note skipped groups + reasons when a reader might expect them to be tested — do not list obviously irrelevant groups}
 
 ## Test Cases
 

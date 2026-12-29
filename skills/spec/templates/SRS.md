@@ -21,21 +21,21 @@ status: draft
 <!-- The core need or change the customer is requesting. Use business language, not implementation details.
      - The business desire or problem to be solved.
      - The audience or function affected.
-     Do not repeat this content in subsequent sections. -->
+     Do not turn each UI detail/processing case into a separate customer request. Do not repeat in subsequent sections. -->
 
 ### 1.2 Scope / Impact
 
 <!-- Scope of change:
-     - Screens, functions, or modules affected.
-     - Existing functions to adjust / new functions to add — at the high-level function level only, do not list individual cases or sub-steps.
-     - Related systems / modules that the screen/feature depends on or interacts with (if any).
-     - Related data objects or user groups.
-     - Content outside scope (if clarification is needed).
-     Describe scope and impact only — do not write processing details. -->
+     - Functions in scope (Scope): new functions to add or existing functions to adjust directly — at the high-level function level only, do not list individual cases or sub-steps.
+     - Other screens, functions, or modules indirectly affected (Impact): parts outside the direct change that are impacted by it (do not repeat functions already listed above; none → drop this item entirely).
+     - Related external systems (only when there is interaction with an external system; none → drop this item entirely, do not repeat internal screens/functions).
+     - Related user groups.
+     - Out of scope (only when needed to avoid misunderstanding: if not explicitly excluded, readers would assume it is in scope; do not list items that are obviously unrelated. None → drop this item entirely).
+     Describe scope and impact only — do not write processing details, do not list data objects. -->
 
 ### 1.3 Definitions
 
-<!-- Terms, keywords, abbreviations that need explanation in this document. Do not include business logic, FR, or validation here. -->
+<!-- Terms, keywords, abbreviations that need explanation (only create when truly needed, skip common words). Keep keywords from the input as-is, do not rename/translate them without basis. Do not include business logic, FR, or validation here. -->
 
 - **{Term}:** {Definition}
 
@@ -46,6 +46,8 @@ status: draft
 - **Screen Flow:** <!-- Navigation between screens/pages. Do not describe UI interactions within the screen. -->
 
 ### 1.5 Access Control
+
+<!-- Only describe access conditions, do not repeat detailed business logic. -->
 
 - **Authentication:** <!-- Whether login is required -->
 - **Authorization:** <!-- Required permissions / role -->
@@ -120,7 +122,8 @@ status: draft
 
 ## 5. Non-functional Requirements
 
-<!-- Only write when there is a specific requirement. Hide categories with no content. Each NFR must have a specific metric (ms, %, times...). -->
+<!-- Only write when the input has specific NFR requirements; none → drop Section 5, do not add items just to fill it. Hide categories with no content.
+     Each NFR has a user-perceivable metric (ms, %, times...), a measurement context and a verification method; no metric yet → OQ. -->
 
 ### Performance
 

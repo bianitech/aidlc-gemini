@@ -87,8 +87,8 @@ Remove this entire section if the feature has no unique terms.
 
 <!--
 Only list what is in scope.
-If there are items easily mistaken as in-scope but actually not covered, clarify in Out of Scope or Open Questions.
-With base-on: the scope slice in Section 1 already is the scope — only record out-of-scope items that are easily misunderstood; if none, remove the section.
+Out of Scope: only add when there are items easily mistaken as in-scope but actually not covered (or put in Open Questions); do not list obvious items, none → drop Out of Scope entirely.
+With base-on: the scope slice in Section 1 already is the scope — only record out-of-scope items that are easily misunderstood; none → remove the section entirely.
 -->
 
 -
@@ -176,4 +176,4 @@ Questions needing user confirmation before approval.
 If none remain: write "None."
 -->
 
--
+- **OQ-01:** {Question}

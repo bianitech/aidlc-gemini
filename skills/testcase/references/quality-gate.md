@@ -10,7 +10,7 @@ Format and coverage are checked by `scripts/validate_testcase.py` in step 6 — 
 
 ```
 □ Coverage per SKILL.md § Requirement ID (only check by hand when the requirement source has no IDs to run `--source`/`--ids`)
-□ All 8 test groups have been considered (have cases or record the reason for skipping in Test Coverage Strategy)
+□ All 8 test groups have been considered (applicable groups have cases; skipped groups are noted in Test Coverage Strategy only when easily mistaken as in-scope — no obviously irrelevant groups listed)
 □ No "made-up" test cases outside the requirements
 □ Requirements that are not covered → have been added to Open Questions
 ```

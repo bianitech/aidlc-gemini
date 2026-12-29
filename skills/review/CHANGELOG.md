@@ -2,6 +2,12 @@
 
 Notable changes to the `aidlc-review` skill. Format based on [Keep a Changelog](https://keepachangelog.com/), versioned with [Semantic Versioning](https://semver.org/).
 
+## [10.0.1]
+
+### Fixed
+
+- **Duplicate `## Overview` heading** (`SKILL.md`): renamed the second heading to `## Report structure`.
+
 ## [10.0.0]
 
 ### Added

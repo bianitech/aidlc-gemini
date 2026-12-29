@@ -2,6 +2,12 @@
 
 Records notable changes to the `aidlc-testcase` skill, starting from the current version (`version` in the `SKILL.md` frontmatter). Format based on [Keep a Changelog](https://keepachangelog.com/), versioning per [Semantic Versioning](https://semver.org/).
 
+## [8.0.1]
+
+### Changed
+
+- **Open Question codes unified as `OQ-NN`** (`templates/test.md`): replaces `[OQ-XXX]`.
+
 ## [8.0.0]
 
 ### Added

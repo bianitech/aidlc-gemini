@@ -89,5 +89,5 @@ the pattern used, data flow, interface changes if any.}
 {Points that are unclear found during code exploration — AI needs user
 confirmation before implementing. Write `None.` if there are no questions.}
 
-- {Q1: Describe the unclear point — e.g. "Does the new rule apply to existing users or only new ones?"}
-- {Q2: ...}
+- **OQ-01:** {Describe the unclear point — e.g. "Does the new rule apply to existing users or only new ones?"}
+- **OQ-02:** {...}

@@ -23,7 +23,7 @@
 - Keep requirement numbers and IDs (`GBR-XXX`) stable; append new ones, avoid renumbering.
 - Traceability: `design.md` / `tasks.md` point to `Requirement N`, or `Requirement N.M` when a specific criterion must be targeted.
 - **Base-on document (SRS/BD or another finalized requirement document):** `requirements.md` only records requirements not in the base-on or different from it; the rest just points to IDs. See the blockquote at the top of `templates/requirements.md`.
-- Each file has an `Open Questions` section; write `None.` when everything is clear.
+- Each file has an `Open Questions` section (code `OQ-NN`); write `None.` when everything is clear.
 - Each file starts with agent instructions in a blockquote.
 - Frontmatter and versioning: `../../shared/output-conventions.md` (relative to the skill directory).
 - **No leftover placeholders** before presenting for review: remove unfilled placeholders, template comments, unused blocks, empty rows, and inapplicable optional sections. Check with the script (§ 3).

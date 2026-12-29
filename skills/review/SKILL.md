@@ -1,6 +1,6 @@
 ---
 name: review
-version: 10.0.0
+version: 10.0.1
 license: Apache-2.0
 author: TuyenNV <tuyennv.se@gmail.com>
 description: >-
@@ -23,7 +23,7 @@ Read `../../shared/conventions.md` (relative to this skill's directory) first. T
 
 ---
 
-## Overview
+## Report structure
 
 The report has 3 parts. The AI generates all 3 parts in a single run; humans handle them afterwards:
 

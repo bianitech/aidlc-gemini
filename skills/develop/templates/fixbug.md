@@ -91,5 +91,5 @@ explain why this one was chosen.}
 {Points that are unclear found during code exploration — AI needs user
 confirmation before implementing. Write `None.` if there are no questions.}
 
-- {Q1: Describe the unclear point — e.g. "What is the expected behavior when X?"}
-- {Q2: ...}
+- **OQ-01:** {Describe the unclear point — e.g. "What is the expected behavior when X?"}
+- **OQ-02:** {...}

@@ -29,7 +29,7 @@ as the acceptance criteria in requirements.md, but must be specific enough to ve
 - {Requirement 2}
 - {Requirement 3 — main edge case if any}
 
-**Out of scope:** {What will NOT be done in this scope — prevents scope creep}
+**Out of scope:** *(only list items easily mistaken as in-scope if not explicitly excluded — do not list obvious items; none → drop this line entirely)*
 
 ---
 
@@ -94,5 +94,5 @@ decisions.}
 {Points that are unclear found during code exploration — AI needs user
 confirmation before implementing. Write `None.` if there are no questions.}
 
-- {Q1: Describe the unclear point — e.g. "Is the actor a user or admin?"}
-- {Q2: ...}
+- **OQ-01:** {Describe the unclear point — e.g. "Is the actor a user or admin?"}
+- **OQ-02:** {...}

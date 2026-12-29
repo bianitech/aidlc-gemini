@@ -1,6 +1,6 @@
 ---
 name: testcase
-version: 8.0.0
+version: 8.0.1
 license: Apache-2.0
 author: TuyenNV <tuyennv.se@gmail.com>
 description: >-
@@ -146,7 +146,7 @@ Test cases are organized in the output in this group order:
 8. Impact              (if applicable)  — effects on other modules/features
 ```
 
-Each group applies only when the spec is relevant — record the reason for skipping in Test Coverage Strategy. Several happy cases differ only in the value of 1 field → only record the change to that field.
+Each group applies only when the spec is relevant. Only record skipped groups and reasons in Test Coverage Strategy when a reader might mistakenly assume they are in scope (none → omit skipped groups, do not list obviously irrelevant groups). Several happy cases differ only in the value of 1 field → only record the change to that field.
 
 ### 3. Assign priority
 
@@ -206,35 +206,9 @@ Format, traceability, metadata and file structure that steps 2–6 of § Workflo
 
 ### Test Case Contract
 
-Each test case must follow this format:
-
-```markdown
-### [P{0-3}] TC-{MODULE}-{NNN}: {Title}
-
-- **Platform:** {Optional — omit if the spec has no multi-platform requirement}
-- **Category:** {Test case classification — see the Category rules below}
-- **Test Type:** {1 of 12 types}
-- **Design Method:** {EP|BVA|ST|EG or a combination}
-- **Requirement:** {Source requirement reference — see the Requirement ID rules}
-- **Precondition:** {prerequisite condition, or "None"}
-- **Test Steps:**
-  1. {Step 1}
-  2. {Step 2}
-  ...
-- **Test Data:** {concrete data, no placeholders}
-- **Expected Results:**
-  1. {Result for step 1}
-  2. {Result for step 2}
-  ...
-- **Notes:** {Source tag, assumption, dependency}
-- **Status:** Not Run
-- **Actual Result:**
-- **Tester:**
-```
-
-#### Test Type (12 types)
-
-Functional · Negative · Boundary · Validation · UI · Permission · Workflow · Security · Performance · Compatibility · Usability · Data Persistence
+The full format (heading `[P{0-3}] TC-{MODULE}-{NNN}`, 13 fields, 12 Test Types, Status table) lives in `templates/test.md` — keep field names and order exactly so `scripts/validate_testcase.py` and `export_xls.py` can parse them.
+- **Notes:** record source tag, assumption, dependency (or `Added/Updated/Removed in v{version}` when updating).
+- **Default Execution Fields when generating:** `Status: Not Run`; `Actual Result` and `Tester` left blank (tester fills them per the Status table in `templates/test.md`).
 
 #### Category (Test case classification)
 
@@ -268,25 +242,6 @@ Category is used to group related test cases of the same function/area, making r
 
 Title, Test Steps, Expected Results, Test Data, Precondition: per `references/writing-principles.md`. Steps and Expected Results numbered from 1, consecutive, equal in count.
 
-#### Execution Fields
-
-| Field | Default when generating | Tester fills |
-|-------|-------------------|-------------|
-| **Status** | `Not Run` | Update based on actual results |
-| **Actual Result** | _(empty)_ | Record the observed actual result |
-| **Tester** | _(empty)_ | Name/ID of the person executing the test |
-
-**Status values:**
-
-| Status | Meaning | When to use |
-|--------|----------|--------------|
-| `Not Run` | Not executed | Default when generating test cases |
-| `Passed` | Passed | Actual result matches expected |
-| `Failed` | Failed | Actual result differs from expected |
-| `Blocked` | Blocked | Cannot execute (dependency/environment not ready) |
-| `Skipped` | Skipped | Not needed this round (out of scope, deprioritized) |
-| `In Progress` | In progress | Tester is testing, no conclusion yet |
-
 ### Requirement ↔ Test Case Traceability
 
 #### Bidirectional traceability
@@ -310,39 +265,11 @@ Sub-requirements from a high-level requirement not yet confirmed by the user →
 
 ### Metadata Header
 
-Each test case file must have YAML frontmatter at the very top of the file following the conventions in `shared/output-conventions.md`.
-
-```markdown
----
-name: test-cases-{spec name, kebab-case}
-version: {version from template}
-description: {One-sentence summary of which spec/feature is being tested}
-based-on: {Document path / URL}
-author: {username}
-created-at: {YYYY-MM-DD}
-reviewer:
-reviewed-at:
-status: draft
----
-
-# Test Cases: {Spec Name}
-```
-
-Rules for writing each field and incrementing the version: `shared/output-conventions.md` (when updating: add/modify/remove TC → Minor; wording-only changes → Patch).
+YAML frontmatter per `templates/test.md` and `shared/output-conventions.md` (when updating: add/modify/remove TC → Minor; wording-only changes → Patch).
 
 ### Output Structure
 
-See the full template at `templates/test.md`. If the project has `{template_dir}/testcase.md` → use that file instead of `templates/test.md` (structure, headings, Conventions); the rules in `SKILL.md` (Test Case Contract, traceability, metadata) still apply.
-
-Every generated test case file follows exactly this order:
-
-1. YAML frontmatter
-2. `# Test Cases: {Spec Name}`
-3. `## Requirement Summary`
-4. `## Open Questions` — **only when there are** unclear requirements, missing information, or sub-requirements not yet confirmed by the user. Each item clearly states: question + related requirement + why a test case cannot be written. Do not write test cases for requirements still in Open Questions.
-5. `## Conventions & Terminology` — required for new files; take the structure from `templates/test.md`, **translate it into the same language as the test cases**. Placed before Test Cases so readers grasp the conventions before reading the tests.
-6. `## Test Coverage Strategy`
-7. `## Test Cases` (subsections by coverage area + category)
+The structure and order of sections are taken directly from `templates/test.md` (including the notes on `Open Questions` and translating `Conventions & Terminology` into the test case language). If the project has `{template_dir}/testcase.md` → use that file instead of `templates/test.md`; the rules in `SKILL.md` (Test Case Contract, Category, Traceability, metadata) still apply.
 
 ---
 

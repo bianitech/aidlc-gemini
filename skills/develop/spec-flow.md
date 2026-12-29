@@ -17,7 +17,6 @@ Each implementation set (detail) of a spec lives in:
 
 ### Spec and detail names
 
-- `{spec}`: lowercase, hyphenated (`user-auth`, `article-management`), matching the names in the existing `{specs_dir}/`.
 - How to determine and name `{spec}` / `{detail}`: `shared/conventions.md` § Determine `{spec}` / § Determine `{detail}`.
 - Every file declares `projects` in its frontmatter; a spec touching several projects is still one 3-file set, `tasks.md` labels each subtask with `[{project}]` — `shared/conventions.md` § Cross-project documents.
 

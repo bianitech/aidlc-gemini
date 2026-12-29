@@ -2,6 +2,12 @@
 
 Records notable changes to the `aidlc-develop` skill (before 5.0.0: `aidlc-workflow`), starting from the current version (`version` in `SKILL.md` frontmatter). Format based on [Keep a Changelog](https://keepachangelog.com/), versioning follows [Semantic Versioning](https://semver.org/).
 
+## [12.0.1]
+
+### Changed
+
+- **Open Question codes unified as `OQ-NN`** (`references/document-conventions.md` § 2, `templates/*.md`): replaces `Q1`, `Q2` in plan/CR/fixbug; steering and spec templates now come with the code instead of an empty bullet.
+
 ## [12.0.0]
 
 ### Added

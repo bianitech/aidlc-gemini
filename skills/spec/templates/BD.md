@@ -25,7 +25,7 @@ status: draft
 2. {Business task 2}
 3. {Business task 3}
 
-> _List by business function — not implementation. Do not write API calls, DB inserts, or service calls._
+> _List by business function, using SRS terminology (each item < 200 characters) — not implementation (no API calls, DB inserts, or service calls)._
 
 ## 2. Challenges / Problems
 
@@ -58,7 +58,7 @@ flowchart LR
     Service --> DB
 ```
 
-> _Diagram must show: who initiates processing, key components involved, where data flows, which external systems are called. No class/method/variable names in diagrams._
+> _Diagram must show: who initiates processing, key components involved, where data flows, which external systems and DB/message/batch are involved (if any). No class/method/variable names in diagrams._
 
 ### 1.2 Solution Description
 
@@ -81,7 +81,7 @@ flowchart LR
 
 ### Database
 
-- {DB to use, additional entities to create if any}
+- {DB to use, additional entities to create if any; plus cache / message queue / storage if any}
 
 ### External Service
 
@@ -103,6 +103,8 @@ flowchart LR
 
 ## 3. Data Object List
 
+> _Only list roles and references to DB/API Design, do not repeat the full structure._
+
 | Object | Role | Relationship / Changes | Reference |
 |--------|------|----------------------|-----------|
 | {Entity 1} | {Role in feature} | {Create / Update / Read} | DB Design |
@@ -111,6 +113,8 @@ flowchart LR
 ---
 
 ## 4. Processing Flow Details
+
+> _Each flow is an independent unit: all of the flow's information (data, API, transaction, error) stays within that flow, not split into a separate chapter._
 
 ### 4.1 Flow: {Business Name}
 
@@ -137,7 +141,7 @@ sequenceDiagram
     App-->>User: {Display result}
 ```
 
-{Briefly explain key steps. Do not narrate every line from the diagram.}
+{Briefly explain key steps. Use `sequenceDiagram` to show interaction or `flowchart` to show decisions. Do not narrate every line from the diagram.}
 
 #### 4.1.3 Related Data
 
@@ -145,11 +149,11 @@ sequenceDiagram
 |--------|-----------------|-----------------|
 | {Entity} | {State before} | {State after — use real values, e.g., `CONFIRMED`} |
 
-> _Only describe data that changes in this flow. Use real business values._
+> _Only describe data that changes in this flow, using real business values. Only draw a State Machine when the entity truly has many states or notable state-transition logic._
 
 #### 4.1.4 Related APIs
 
-> **[CONDITIONAL]** Only present when this flow has API calls.
+> **[CONDITIONAL]** Only present when this flow has API calls. State important fields if clarification is needed (not the full schema).
 
 | API | Method | Purpose |
 |----|--------|---------|
@@ -164,6 +168,7 @@ sequenceDiagram
 - Purpose: {What the job does}
 - Schedule: {Schedule}
 - Input: {Input}
+- Output: {Output}
 - Processing: {Key processing description and retry logic if any}
 
 #### 4.1.6 Transaction Design
@@ -186,7 +191,7 @@ sequenceDiagram
 
 ##### Concurrency Strategy
 
-> _Remove this section if flow has no concurrent processing risk._
+> _Remove this section if flow has no concurrent processing risk. Describe the specific problem and explain why the chosen technique solves it — do not just name the technique._
 
 {Describe the specific problem first, then the solution. E.g., "Two requests may simultaneously update inventory for the same product. The system uses optimistic locking to ensure only one request succeeds. The other request receives a conflict result and performs the check again."}
 
@@ -196,6 +201,8 @@ sequenceDiagram
 |----------|-------|---------|
 | {Error 1} | {Cause} | {How the system handles it} |
 | {Error 2} | {Cause} | {How the system handles it} |
+
+> _Only list important errors that affect the flow. Complex error handling → describe further or link to a separate flow._
 
 ---
 

@@ -26,7 +26,7 @@ all 3 types: fixbug, cr, plan.
 - [ ] Change design is detailed enough to implement
 
 ### plan
-- [ ] Out of scope is stated clearly — avoids scope creep
+- [ ] Out of scope (if present) only lists items easily mistaken as in-scope — no obvious items; dropped entirely if none
 - [ ] Design states the important decisions clearly
 
 ---
