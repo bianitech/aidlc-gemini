@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-export_doc.py — Chuyển đổi file markdown (SRS, BD, ...) sang DOCX.
+export_doc.py — Convert a markdown file (SRS, BD, ...) to DOCX.
 
-Sử dụng:
+Usage:
     python3 export_doc.py <path/to/any.md> [output.docx]
 
-Nếu không chỉ định output, file docx được tạo cùng thư mục với file .md.
+If no output is given, the docx file is created in the same directory as the .md file.
 """
 
 import re
@@ -23,8 +23,8 @@ try:
     from docx.oxml.ns import qn
     from docx.oxml import OxmlElement
 except ImportError:
-    print("ERROR: python-docx chưa được cài đặt.")
-    print("Chạy: pip install python-docx")
+    print("ERROR: python-docx is not installed.")
+    print("Run: pip install python-docx")
     sys.exit(1)
 
 
@@ -54,9 +54,9 @@ HEADING_SIZES = {
 HEADING_WORD_LEVEL = {2: 1, 3: 2, 4: 3, 5: 4, 6: 4}
 
 _PAGE_USABLE_CM = 26.7
-_PAGE_USABLE_HEIGHT_CM = 18.0  # A4 ngang 21cm − lề trên/dưới 1.5cm
-_CELL_PADDING_CM = 0.38  # Table Grid: 0.19cm lề trái + phải mỗi ô
-_CELL_IMG_MAX_HEIGHT_CM = _PAGE_USABLE_HEIGHT_CM - 1.5  # chừa chỗ cho hàng header bảng
+_PAGE_USABLE_HEIGHT_CM = 18.0  # landscape A4 21cm − top/bottom margins 1.5cm
+_CELL_PADDING_CM = 0.38  # Table Grid: 0.19cm left + right padding per cell
+_CELL_IMG_MAX_HEIGHT_CM = _PAGE_USABLE_HEIGHT_CM - 1.5  # leave room for the table header row
 _BR_RE = re.compile(r"<br\s*/?>", re.IGNORECASE)
 
 
@@ -163,14 +163,14 @@ def resolve_image_path(img_src):
 
 def insert_image(paragraph, img_path, alt_text="", width=Cm(_PAGE_USABLE_CM),
                  max_height=Cm(_PAGE_USABLE_HEIGHT_CM)):
-    """Nhúng ảnh rộng 100% container (trang hoặc ô bảng), giữ tỉ lệ; ảnh cao quá max_height thì thu nhỏ theo chiều cao."""
+    """Embed the image at 100% container width (page or table cell), keeping the ratio; an image taller than max_height is scaled down by height."""
     try:
         pic = paragraph.add_run().add_picture(img_path, width=width)
     except Exception:
         try:
             pic = paragraph.add_run().add_picture(img_path)
         except Exception as e:
-            paragraph.add_run(f"[Image không thể nhúng: {alt_text or img_path}] ({e})")
+            paragraph.add_run(f"[Image could not be embedded: {alt_text or img_path}] ({e})")
             return
     if pic.height > max_height:
         pic.width = int(pic.width * max_height / pic.height)
@@ -303,7 +303,7 @@ def render_md_table(doc, headers, rows):
 
     col_rules = [_get_col_rule(h) for h in headers]
 
-    # Auto-calculate widths first (ảnh trong ô cần biết độ rộng cột); explicit col_rule.width takes priority
+    # Auto-calculate widths first (images in cells need the column width); explicit col_rule.width takes priority
     raw = [rule.width for rule in col_rules]
     auto_count = sum(1 for w in raw if w is None)
     declared_total = sum(w for w in raw if w is not None)
@@ -550,8 +550,7 @@ def convert_md_to_docx(md_path, docx_path):
     _required = {"Version", "Author", "Created-at", "Reviewer", "Reviewed-at"}
     meta_fields = [
         ("Version",     fm.get("version",     "")),
-        ("Based-on",    fm.get("based-on",    "")),   # SRS
-        ("SRS Ref",     fm.get("srs-ref",     "")),   # BD
+        ("Traces",      fm.get("traces",      "").strip("[]")),
         ("Author",      fm.get("author",      "")),
         ("Created-at",  fm.get("created-at",  "")),
         ("Reviewer",    fm.get("reviewer",    "") or "-"),
@@ -595,7 +594,7 @@ def main():
 
     md_path = sys.argv[1]
     if not os.path.isfile(md_path):
-        print(f"ERROR: File không tồn tại: {md_path}")
+        print(f"ERROR: File does not exist: {md_path}")
         sys.exit(1)
 
     docx_path = sys.argv[2] if len(sys.argv) >= 3 else os.path.splitext(md_path)[0] + ".docx"

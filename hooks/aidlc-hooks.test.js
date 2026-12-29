@@ -17,68 +17,83 @@ function runHook(cmd, payload) {
   return stdout.trim() ? JSON.parse(stdout) : {};
 }
 
-function makeTempRepo(withSteering = true) {
+const DOCS = '---\nid: DOCS\n---\nREADME-CONTENT';
+
+function makeTempRepo(readme = DOCS, services = ['api']) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aidlc-test-'));
-  if (withSteering) {
-    fs.mkdirSync(path.join(dir, 'docs', 'steerings', 'app'), { recursive: true });
-    fs.writeFileSync(path.join(dir, 'docs', 'steerings', 'overview.md'), '# Overview\nProject app.');
-    fs.writeFileSync(path.join(dir, 'docs', 'steerings', 'app', 'product.md'), '# Product');
+  fs.mkdirSync(path.join(dir, 'docs'));
+  if (readme) fs.writeFileSync(path.join(dir, 'docs', 'README.md'), readme);
+  for (const s of services) {
+    fs.mkdirSync(path.join(dir, 'docs', 'services', s), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'docs', 'services', s, 'README.md'), 'x');
   }
   return dir;
 }
 
-test('session-start injects steering when present and returns {} otherwise', () => {
-  const withSteering = makeTempRepo(true);
-  const res1 = runHook('session-start', { cwd: withSteering });
-  assert.equal(res1.injectSteps.length, 1);
-  assert.match(res1.injectSteps[0].systemMessage.systemMessage, /Overview/);
-
-  const noSteering = makeTempRepo(false);
-  const res2 = runHook('session-start', { cwd: noSteering });
-  assert.deepEqual(res2, {});
-});
-
-test('pre-tool-use denies code edit once when steering unread, then allows', () => {
-  const repo = makeTempRepo(true);
-  const transcript = path.join(repo, 'transcript.jsonl');
-  fs.writeFileSync(transcript, '');
-  const cid = `test-cid-${Date.now()}`;
-  const payload = {
+let n = 0;
+function preEdit(repo, { calls = [], file = 'src/main.go', cid = `test-pre-${Date.now()}-${n++}`, transcript } = {}) {
+  const t = transcript || path.join(repo, 'transcript.jsonl');
+  if (!transcript) fs.writeFileSync(t, JSON.stringify({ type: 'PLANNER_RESPONSE', tool_calls: calls }) + '\n');
+  return runHook('pre-tool-use', {
     conversationId: cid,
     cwd: repo,
-    transcriptPath: transcript,
-    toolCall: { name: 'edit_file', args: { Path: path.join(repo, 'src', 'main.go') } },
-  };
-  const first = runHook('pre-tool-use', payload);
-  assert.equal(first.decision, 'deny');
-  assert.match(first.reason, /steering has not been read/i);
-
-  const second = runHook('pre-tool-use', payload);
-  assert.deepEqual(second, {});
-});
-
-test('pre-tool-use passes through when steering was read in transcript', () => {
-  const repo = makeTempRepo(true);
-  const transcript = path.join(repo, 'transcript.jsonl');
-  const overviewPath = path.join(repo, 'docs', 'steerings', 'overview.md');
-  fs.writeFileSync(
-    transcript,
-    JSON.stringify({
-      type: 'PLANNER_RESPONSE',
-      tool_calls: [{ name: 'read_file', args: { Path: JSON.stringify(overviewPath) } }],
-    }) + '\n',
-  );
-  const res = runHook('pre-tool-use', {
-    conversationId: `test-read-${Date.now()}`,
-    cwd: repo,
-    transcriptPath: transcript,
-    toolCall: { name: 'write_file', args: { Path: path.join(repo, 'src', 'main.go') } },
+    transcriptPath: t,
+    toolCall: { name: 'edit_file', args: { Path: path.join(repo, file) } },
   });
-  assert.deepEqual(res, {});
+}
+
+test('session-start injects docs/README.md of AIDLC docs only', () => {
+  const res = runHook('session-start', { workspacePaths: [makeTempRepo()] });
+  assert.equal(res.injectSteps.length, 1);
+  assert.match(res.injectSteps[0].systemMessage.systemMessage, /README-CONTENT/);
+  assert.deepEqual(runHook('session-start', { cwd: makeTempRepo('# Own docs of the repo') }), {});
+  assert.deepEqual(runHook('session-start', { cwd: makeTempRepo('') }), {});
 });
 
-test('stop suggests review and steering check on code edit, respects continuationActive', () => {
-  const repo = makeTempRepo(true);
+test('docs_dir in .aidlc/config.yml is used', () => {
+  const repo = makeTempRepo();
+  fs.mkdirSync(path.join(repo, '.aidlc'));
+  fs.writeFileSync(path.join(repo, '.aidlc', 'config.yml'), 'docs_dir: "tai-lieu" # note\n');
+  assert.deepEqual(runHook('session-start', { cwd: repo }), {});
+  fs.renameSync(path.join(repo, 'docs'), path.join(repo, 'tai-lieu'));
+  assert.equal(runHook('session-start', { cwd: repo }).injectSteps.length, 1);
+});
+
+test('pre-tool-use denies code edit once when service docs unread, then allows', () => {
+  const repo = makeTempRepo();
+  const cid = `test-cid-${Date.now()}`;
+  const first = preEdit(repo, { cid });
+  assert.equal(first.decision, 'deny');
+  assert.match(first.reason, /has not read the conventions of the service/);
+  assert.match(first.reason, /Services with documents: api/);
+  assert.deepEqual(preEdit(repo, { cid }), {});
+});
+
+test('pre-tool-use passes through when service docs were read', () => {
+  const repo = makeTempRepo();
+  const abs = path.join(repo, 'docs', 'services', 'api', 'README.md');
+  for (const call of [
+    { name: 'read_file', args: { Path: JSON.stringify(abs) } },
+    { name: 'read_file', args: { Path: abs } },
+    { name: 'run_command', args: { CommandLine: 'cat docs/services/api/README.md' } },
+    { name: 'run_command', args: { CommandLine: `cat /d/x/${path.basename(repo)}/docs/services/api/README.md` } },
+  ]) assert.deepEqual(preEdit(repo, { calls: [call] }), {}, JSON.stringify(call));
+  for (const call of [
+    { name: 'run_command', args: { CommandLine: 'cat old-docs/services/a.md' } },
+    { name: 'read_file', args: { Path: path.join(repo, 'docs', 'README.md') } },
+  ]) assert.equal(preEdit(repo, { calls: [call] }).decision, 'deny', JSON.stringify(call));
+});
+
+test('pre-tool-use ignores non-code files, other docs, repos without service docs, missing transcript', () => {
+  const repo = makeTempRepo();
+  for (const file of ['docs/x.md', 'docs/interfaces/ui/a.html', '.aidlc/retro/a.yml']) assert.deepEqual(preEdit(repo, { file }), {}, file);
+  assert.deepEqual(preEdit(makeTempRepo('# Own docs of the repo')), {});
+  assert.deepEqual(preEdit(makeTempRepo(DOCS, [])), {});
+  assert.deepEqual(preEdit(repo, { transcript: path.join(repo, 'none.jsonl') }), {});
+});
+
+test('stop suggests review and docs check on code edit, respects continuationActive', () => {
+  const repo = makeTempRepo();
   const transcript = path.join(repo, 'transcript.jsonl');
   const codeFile = path.join(repo, 'src', 'app.go');
   const lines = [
@@ -97,7 +112,7 @@ test('stop suggests review and steering check on code edit, respects continuatio
   });
   assert.equal(res.decision, 'continue');
   assert.match(res.reason, /Review:/);
-  assert.match(res.reason, /Steering:/);
+  assert.match(res.reason, /Docs:.*docs-rule/);
 
   const res2 = runHook('stop', {
     conversationId: cid,
@@ -109,18 +124,9 @@ test('stop suggests review and steering check on code edit, respects continuatio
   assert.deepEqual(res2, {});
 });
 
-test('retro log .yml inside retro_dir is not treated as code', () => {
-  const repo = makeTempRepo(true);
+test('stop: retro log .yml inside .aidlc is not treated as code', () => {
+  const repo = makeTempRepo();
   const transcript = path.join(repo, 'transcript.jsonl');
-  fs.writeFileSync(transcript, '');
-  const pre = runHook('pre-tool-use', {
-    conversationId: `test-retro-pre-${Date.now()}`,
-    cwd: repo,
-    transcriptPath: transcript,
-    toolCall: { name: 'write_file', args: { Path: path.join(repo, 'docs', 'retro', '2026-12-16-abc.yml') } },
-  });
-  assert.deepEqual(pre, {});
-
   const stopFor = (file, suffix) => {
     const lines = [
       { type: 'USER_INPUT', source: 'USER_EXPLICIT', content: 'write file' },
@@ -135,6 +141,23 @@ test('retro log .yml inside retro_dir is not treated as code', () => {
       terminationReason: 'NO_TOOL_CALL',
     });
   };
-  assert.deepEqual(stopFor(path.join(repo, 'docs', 'retro', 'x.yml'), 'retro'), {});
+  assert.deepEqual(stopFor(path.join(repo, '.aidlc', 'retro', 'x.yml'), 'retro'), {});
   assert.match(stopFor(path.join(repo, 'ci.yml'), 'ci').reason, /Review:/);
+});
+
+test('stop writes retro when a file is re-edited after using an aidlc skill other than retro', () => {
+  const stopAfter = (skill) => {
+    const repo = makeTempRepo('');
+    const transcript = path.join(repo, 'transcript.jsonl');
+    const edit = { type: 'PLANNER_RESPONSE', tool_calls: [{ name: 'edit_file', args: { Path: path.join(repo, 'docs', 'a.md') } }] };
+    fs.writeFileSync(transcript, [
+      { type: 'PLANNER_RESPONSE', tool_calls: [{ name: 'read_file', args: { Path: `/x/plugins/aidlc/skills/${skill}/SKILL.md` } }] },
+      edit,
+      { type: 'USER_INPUT', source: 'USER_EXPLICIT', content: 'redo it' },
+      edit,
+    ].map((l) => JSON.stringify(l)).join('\n'));
+    return runHook('stop', { conversationId: `test-redo-${skill}-${Date.now()}`, cwd: repo, transcriptPath: transcript });
+  };
+  for (const skill of ['foundation', 'spec', 'develop', 'testcase', 'review', 'decision']) assert.match(stopAfter(skill).reason, /Retro:/, skill);
+  assert.deepEqual(stopAfter('retro'), {});
 });

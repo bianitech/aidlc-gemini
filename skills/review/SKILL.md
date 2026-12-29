@@ -1,280 +1,84 @@
 ---
 name: review
-version: 10.0.1
+version: 11.0.0
 license: Apache-2.0
 author: TuyenNV <tuyennv.se@gmail.com>
 description: >-
-  Reviews code and generates a 3-part report (Code Review, Domain Review, Architecture Review); use when the user asks for a review or implies one before merging.
-  Keywords: "review code", "review đi", "code review", "review PR", "review feature", "review lại sau khi fix",
-  "quality gate", "code này đã ổn để merge chưa?", "chuẩn bị merge/ship/push", "gen review report".
+  Reviews code: finds verified issues, checks the code against the SRS, API contract and DB design, and lists what a human must confirm before merging; re-reviews after fixes.
+  Keywords: "review code", "review đi", "code review", "review PR/MR", "review branch này", "review this branch", "review change", "review lại", "re-review", "quality gate",
+  "code này đã ổn để merge chưa", "is this code ready to merge", "code có đúng SRS không", "does the code match the SRS", "chuẩn bị merge/ship", "about to merge/ship", "report review", "review report".
+  Do not use to fix issues listed in a report, fix bugs, review documents, or explain code.
 ---
 
 # aidlc:review
 
-## Overview
+Review code before merging. Report only verified issues, because every false alarm makes the reader trust the rest less. Finding no issues is a valid result.
 
-The report contains: (1) Code Review — the AI reads tests, runs test/lint, inspects code from each perspective, reports only verified findings, classifies them as Critical/Required/Consider/Nit/FYI, and can analyze the impact scope (enabled via config); (2) Domain Review — a checklist for the dev to verify points AI often misses or gets wrong; (3) Architecture Review — a checklist of system-level questions for the reviewer (the tech lead on the merge request, or the dev when the project does not use MRs). Supports re-review after fixes (updates the same report, keeps history). Works with any codebase — does not require the AIDLC process. Output is a `{task}-YYMMDD-HHmm.md` file in `{report_dir}` (§ Creating the report file).
+**Do not use when** (often confused):
 
-**Do not use when** (often confused): the user reports a bug, a crash or wants a bug fixed ("có lỗi khi…", "fix giúp") → the `aidlc:develop` skill; only asks for an explanation of what the code does → answer directly. "Review lại" belongs to this skill only when a previous review report exists or the user explicitly says to review code.
+- Fixing issues listed in a report, fixing bugs: `aidlc:develop`. This skill does not fix code, so that the one who checks is not the one who wrote it.
+- Reviewing an SRS, BD or TDD: the skill that owns that document. The user asks what the code does: answer directly.
 
-## Path variables
+## Output
 
-Read `../../shared/conventions.md` (relative to this skill's directory) first. This skill uses `{steering_dir}`, `{spec_dir}`, `{detail_dir}`, `{perspective_dir}` and `{review_impact_analysis}`. The report lives in `{report_dir}` (§ Creating the report file). The AI fixing findings and deleting code that is no longer used → per `shared/conventions.md` § Actions requiring confirmation.
-
----
-
-## Report structure
-
-The report has 3 parts. The AI generates all 3 parts in a single run; humans handle them afterwards:
-
-| Report part | AI does | Humans do |
-|-------------|---------|-----------|
-| **Code Review** | Reviews code, records findings | Dev/agent fixes ❌ findings, records **Action** |
-| **Domain Review** | Generates a checklist of points only a human can confirm | Dev ticks `[x]` and records **Action** — required before creating the MR or merging |
-| **Architecture Review** | Generates a checklist of 2–4 system-level questions | The reviewer (tech lead on the MR, or the dev when the project does not use MRs) ticks `[x]` and records **Action** |
-
-A repo using AIDLC (has `{specs_dir}/`): the report is tied to a spec and a detail (find a matching spec; if none exists, create one — see `shared/conventions.md`). A repo without `{specs_dir}/`: do not create a spec/detail — ask the user where to save the report (§ Creating the report file).
-
----
+| Code under review | Output |
+|---|---|
+| Belongs to a change in `{docs_dir}/changes/active/` | Report `changes/active/{change}/reviews/{scope}-{YYMMDD-HHmm}.md`, consisting of Code Review, Domain Review, Architecture Review |
+| Does not belong to any change, or the repo does not use AIDLC | Answer in the chat, **do not create a file** |
 
 ## Process
 
-Each step below has a detailed section with the same number.
+### 1. Prepare
 
-```
-0. Determine mode → New review (step 1) or Re-review (re-review-flow.md)
-1. Gather context and understand intent
-2. Choose Full / Light review
-3. Code Review → create report
-4. Handle ❌ findings            (also applies to Light review)
-   - Dev fixes themselves → step 7 → STOP
-   - AI fixes / no ❌ → step 5
-5. Light → step 7 · Full → generate the Domain Review part
-6. Generate the Architecture Review part
-7. Announce results              (once, at the end of the run)
+1. Read `../../shared/docs-conventions.md` (relative to this skill's directory).
+2. **Code scope:** as stated by the user (file, commit, branch, PR). If not stated, take the uncommitted changes; if there are none, take the commits of the current branch compared with the main branch. If there are no changes at all, ask the user. If there is no git, use the patch file or the part of the code the user points to, and state clearly which lines you treated as new. Use only read-only git commands.
+3. **Change:** determine `{change}` per `docs-conventions.md` § 2; the branch name and the file lists in `scope.md` and `tasks.md` are also evidence. If only part of the code belongs to a change, it is still a review of that change; examine the extra part from the scope perspective. If no change matches, answer in the chat.
+4. **Re-review:** if the user says the issues are fixed or asks for a re-review, and there is already a report in `reviews/`: follow `re-review-flow.md` instead of the steps below. If the previous results are in the chat, re-check exactly those findings and the new code, then answer in the chat.
+5. **Context:** the intent of the change (scope, PR description, commits), documents per `docs-conventions.md` § 7 (test commands, coding convention, code structure of the service), the `review` perspective. If the repo has no documents yet, follow the conventions in the code and the README.
+6. **Assumed load:** one person running a script, or many users and many instances running at the same time; take it from the NFRs, SAD or deployment config; if there is none, make your own assumption and say so. Judge performance and concurrency issues against this level.
 
-R. Re-review (re-review-flow.md) → update report → ❌ remaining: step 4 · no ❌ left: step 5
-```
+### 2. Choose Full or Light
 
----
+**Light** (Code Review only) when the user asks for it, or when the change satisfies `../../shared/light-change.md`. Everything else is **Full**.
 
-## 0. Determine mode
+### 3. Find issues
 
-Determine `{report_dir}` (step 1.2) and `{task}` (step 1.3) first, then find the latest `{report_dir}/{task}-*.md` by the timestamp in the file name.
+1. **Run the tests and lint** of the changed part; read the tests to see whether they would catch the error if the code were wrong. If they cannot be run, record the reason.
+2. **Check against documents:** if the feature or service has documents in `{docs_dir}`, follow `references/doc-check.md`.
+3. **Inspect the code** per `references/code-review-criteria.md`. If the signature, return value or behavior of a function changes, find every caller, even outside the scope.
+4. **Impact scope:** only when the config `review_impact_analysis` is `true`, or when the user asks what the change affects: follow `references/impact-analysis.md`.
+5. **Verify each issue.** You must be able to answer all three questions:
 
-- The user reports a fix / asks for a re-review, **and** that report still has ❌ findings not `[x]` or the Domain Review / Architecture Review part still has a placeholder (Light review placeholders do not count) → **Re-review**: read `re-review-flow.md` and follow it.
-- Otherwise → **New review** (step 1).
+   | Question | If not satisfied |
+   |---|---|
+   | Which line of code, and which input or state, leads to which wrong result? Are you sure that callers, guard conditions and tests do not prevent it? | Drop it. If the risk is high but there is not enough evidence, turn it into a question for a human to confirm |
+   | With the assumed load and the real usage, does it actually happen? | Lower the severity or drop it |
+   | Would a senior on the team want to stop and deal with it? | Drop it |
 
----
+### 4. Assign severity
 
-## 1. Gather context and understand intent
+| Severity | When | What the dev must do |
+|---|---|---|
+| ❌ **Critical** | Security hole, data loss or corruption, feature unusable | Fix before merging |
+| ❌ **Required** | Wrong logic, missing error handling, deviation from approved documents, violation of a documented convention, missing tests that the service's TDD makes mandatory | Fix before merging |
+| ⚠️ **Consider** | A suggestion worth considering, including tests that do not catch errors in new behavior | Decide for themselves |
+| ⚠️ **Pre-existing** | An error that existed before this change | Does not block the merge; reported so it can be handled separately |
+| ⚠️ **Nit**, ⚠️ **FYI** | Presentation; information to be aware of | May be ignored |
 
-Ask the user one short question if information that cannot be determined on your own is missing. Items already determined in step 0 (spec, detail, `{task}`) → reuse them, do not determine them again.
+- If an issue matches two levels, choose by the real consequence.
+- At most 5 Consider, Nit and FYI findings and 3 Pre-existing findings; keep the most valuable ones.
+- An existing error that makes a requirement of the change fail is not Pre-existing: rate it ❌ like a new error.
+- Something important that could not be checked: state it in the Not checked part.
+- Meaningful diff over about 1000 lines (not counting tests): add one Consider finding suggesting that it be split.
 
-1. **Review scope:** the file/module/PR/feature to review. If the detail has a matching `tasks.md` / `plan_*.md` / `cr_*.md` / `fixbug_*.md` → read it to get the file list. Record the current HEAD commit (the **Commit** line in the report — used when re-reviewing).
-2. **Where to store the report (`{report_dir}`):** per § Creating the report file.
-3. **`{task}`:** per § Creating the report file.
-4. **Steering** (if any): read per `shared/conventions.md` § Read steering (`overview.md` + the steering of `{project}`) to learn conventions, architecture, test/lint commands. None → apply the tech stack's best practices.
-5. **Spec documents** (if any): `{detail_dir}/requirements.md`, `{detail_dir}/design.md`, `{spec_dir}/SRS.md`, `{spec_dir}/BD.md`.
-6. **Perspective** (if any): `{perspective_dir}/review.md` — what the project prioritizes checking, severity levels, common mistakes. Apply per `shared/conventions.md` § Perspective; the checklist in the perspective supplements the questions in the "Inspect code" step.
-7. **Expected load:** from steering `tech.md`, README, deploy config (replica count, cron, serverless…) — one person running a script, or many users/processes running concurrently. Not found → assume based on the type of code. Record it in the **Assumed load** line; performance/concurrency findings are judged against this load level.
-8. **Understand intent:** from the sources above plus the PR description and commit messages — what the change aims to do, which spec/task it follows, what the expected behavior is.
+### 5. Deliver the results
 
----
+**With a change:** read `report-flow.md` and create the report, then report in the chat: the path, the number of findings per severity, one line for each ❌ and Consider finding, the test results, what was not checked.
 
-## 2. Choose Full / Light review
+**Without a change:** write in the chat per `references/writing-principles.md`, including: the conclusion (whether it can be merged yet), the findings in order of severity (severity, issue and consequence, `file:line`, how to fix), tests run, documents checked against, assumed load, what was not checked. For Full, add at most 5 things a human must confirm personally, chosen per `references/domain-review-guide.md` and `references/architecture-review-guide.md`.
 
-| Flow | When | Report parts |
-|------|------|--------------|
-| **Full review** | Otherwise | Code Review + Domain Review + Architecture Review |
-| **Light review** | The user asks for Light review, or it is a light change | Code Review only; the other two parts get the Light review placeholder |
+Next steps:
 
-The user has specified the flow → follow it, do not check the criteria. Not specified → check the **light change criteria**, not met → Full review:
-
-Read `../../shared/light-change.md` (relative to this skill's directory).
-
----
-
-## 3. Code Review
-
-> **Goal:** the AI reviews the code itself before the dev spends time reading it. Report only verified issues; important issues come first. Having no findings is a valid result — do not create findings just to fill the report.
-
-1. **Read tests and run verification** — are there tests for the change; do the tests check behavior or implementation details; are edge cases covered; if the code were changed incorrectly, would the tests catch it. If the repo has test/lint commands (per steering `tech.md`, `package.json`, `Makefile`…) → run them and record the results in the **Verification** line. Cannot run them (missing environment, too slow) → record the reason.
-2. **Analyze the impact scope** — only when `{review_impact_analysis}` = `true`: follow `references/impact-analysis-strategy.md` and fill in the "Impact scope" table. `false` → skip this step and remove the table from the report.
-3. **Inspect code** — read each file in scope, using the per-perspective questions in `references/code-review-criteria.md`. Add context-specific questions when needed (e.g. idempotency for payments, rate limiting for a public API, RBAC for authorization). Meaningful diff (excluding test files/code) > ~1000 lines → add a ⚠️ Consider finding proposing to split the change.
-   A change that alters a function's signature, return value or behavior → grep every caller, including those outside the scope. Fixing one caller while the shared function is still wrong → record a finding.
-4. **Verify and calibrate each finding** — every finding must pass all 3 questions; failing any question → handle per the right column:
-
-   | Question | Fails |
-   |----------|-------|
-   | **Evidence:** can you point to the code line and a concrete scenario (which input/state → which wrong result)? Do related callers, guards and tests fail to prevent the issue? | Drop the finding. High risk but not enough evidence → turn it into a dynamic item in Domain Review (step 5) or a Architecture Review suggestion (step 6) |
-   | **Real risk:** under the **Assumed load** and actual usage, does the issue happen; if not fixed, what is the consequence? | Only happens in theory → lower the severity or drop |
-   | **Worth the reader's time:** would a senior on the team want to read and act on this item? | Drop |
-
-   A bug that already existed and was not caused by this change → keep it but tag it `[pre-existing]`.
-   Something important that cannot be checked (code outside the workspace, missing environment, missing access) → record it in the **Not checked** line.
-5. **Classify and sort** — assign a severity per the table below, based on the consequence from the **Real risk** question. At most **5 ⚠️ findings** (Consider + Nit + FYI); over that → keep the most valuable ones, drop the rest. Order: ❌ Critical → ❌ Required → ⚠️ Consider → ⚠️ Nit → ⚠️ FYI; within the same level, correctness/security first, then structure, then the rest. Number them `#1`, `#2`… in this order.
-6. **Create the report** — per § Creating the report file: header + the Code Review part (findings per § Finding format); the Domain Review and Architecture Review parts get the "Not done yet" placeholder (or the Light review placeholder).
-
-**Severity:**
-
-| Label | When | What the dev must do |
-|-------|------|----------------------|
-| ❌ **Critical** | Security vulnerability, data loss/corruption, broken functionality | Fix before merge — blocks merge |
-| ❌ **Required** | Wrong logic, missing error path, deviation from spec/design, violation of an established convention | Fix before merge |
-| ⚠️ **Consider** | A suggestion worth weighing (simplification, better structure, splitting a large change) | Optional |
-| ⚠️ **Nit** | Minor, presentation-related | Can be ignored |
-| ⚠️ **FYI** | Information for awareness | No action needed |
-
-### Finding format
-
-```
-- [ ] #{n} {❌|⚠️} **{Critical|Required|Consider|Nit|FYI}** — {issue / consequence} · [{file}:{line}]({url})
-  {1–3 sentences: what the code does → why it is a problem, what the consequence is (with numbers if possible).}
-  **Fix:** {concrete fix}
-  **Action:** _(dev/agent records: action — reason)_
-```
-
-- **Title** states the issue or consequence; it does not repeat the question/perspective name. Pre-existing bug → `**Required** [pre-existing] — …`.
-- **Link** points to only one location: where the issue originates. Other locations are mentioned in the sentence only when needed for understanding. How to write links: § Output writing rules.
-- **Explanation sentences** are written per `references/writing-principles.md` (facts stated firmly, inferences stated conditionally, uncertain → a question to confirm).
-- **Fix:** structural issue → state a concrete restructuring, not just "complex". Unsure how to fix → `Needs dev confirmation: {what to confirm}`.
-- ⚠️ **FYI** omits the **Fix** and **Action** lines.
-- A dev or agent who fixes must record **Action**; the reviewer only changes `[ ]` → `[x]` after verifying.
-- **History** (added only when a finding is fixed or re-reviewed) — append, do not delete old lines:
-
-```
-  **History:**
-  - Round 1 (YYYY-MM-DD HH:mm, AI fix): {short result}
-  - Round 2 (YYYY-MM-DD HH:mm): {short result}
-```
-
-Resolved finding: `[ ]` → `[x]`, icon → ✅, keep the label and content unchanged.
-
-**Summary line** (at the top of the Review results section): number of unresolved findings per level, omitting levels with zero — e.g. `❌ 1 Critical · ❌ 2 Required · ⚠️ 3 Consider`. No findings → `✅ No issues found.` and write nothing more.
-
----
-
-## 4. Handle ❌ findings
-
-- **No unresolved ❌ findings** → step 5.
-- **There are some** → ask the dev: _"There are {N} issues to fix before merging. Do you want me to fix them now, or will you fix them yourself?"_
-  - **Dev fixes themselves:** the Domain Review and Architecture Review parts keep the "dev is fixing" placeholder → step 7 → stop.
-  - **AI fixes:**
-    1. Fix the ❌ findings. Code that becomes unused (functions, variables, files) → list it and **ask the user before deleting**.
-    2. Re-run test/lint as in step 3.1, update the **Verification** line.
-    3. Update each fixed finding: record **Action**, add **History** `Round {N} (…, AI fix)`, resolve it if test/lint pass and the issue is gone. A fix that introduces a new bug → new finding, next sequence number.
-    4. Unresolved ❌ findings remain → ask the dev again as above. None left → step 5.
-
----
-
-## 5. Domain Review
-
-Light review → write the Light review placeholder for this part and the Architecture Review part → step 7.
-
-> **Goal:** a checklist for the dev to verify points that **only a human can confirm** — especially points AI often misses or gets wrong.
-
-Read `references/domain-review-guide.md`. Include only items relevant to the scope:
-
-| Group | Include only when |
-|-------|-------------------|
-| Confirm impact scope | `{review_impact_analysis}` = `true` |
-| A — Business correctness & integration | Always |
-| B — Data & Database | There is a DB migration, query, or schema change |
-| C — Naming & readability | Always |
-
-- **At most 10 items** (static and dynamic combined). Over 10 → keep the highest-risk items, drop items AI is least likely to get wrong for this feature.
-- **Dynamic items:** add only when budget remains; prioritize concrete risks observed in step 3 (including questions without enough evidence moved over from step 3.4); do not add generic items already covered by the static groups.
-- Sequence numbers continue from the Code Review part (do not reset to #1).
-
-```
-- [ ] #{n}: {what the dev needs to confirm}
-  {What the AI saw in the code related to this item, and the risk if it is not satisfied. Suggest how to verify.} · [{file}:{line}]({url})
-  **Action:** _(dev records: action — reason)_
-```
-
-Link only when a specific location can be identified.
-
----
-
-## 6. Architecture Review
-
-> **Goal:** suggest system-level focus points for the reviewer (the tech lead on the MR, or the dev when the project does not use MRs) — what is easy to miss when looking only within the task scope, not re-confirming what was already done in the Domain Review part.
-
-Read `references/architecture-review-guide.md`. Read the diff → choose **2–4 specific questions** from the lenses relevant to the actual change; do not pick evenly across all lenses. Numbering continues from the Domain Review part.
-
-```
-- [ ] #{n}: {specific question}
-  {What the AI saw in the diff that makes this question worth asking.} · [{file}:{line}]({url})
-  **Action:** _(reviewer records: conclusion — reason)_
-```
-
-Link only when a specific location can be identified.
-
----
-
-## 7. Announce results
-
-A short announcement, once at the end of the run:
-
-1. Path of the report file. Re-review → state clearly which report was updated.
-2. The summary line (number of unresolved findings per level), the verification result (test/lint) and the **Not checked** line if any.
-3. Unresolved ❌ findings: list briefly (`#{n}` + title). Dev is fixing themselves → add _"Once you've fixed them, run the review again."_
-4. ⚠️ Consider: list briefly (`#{n}` + title) and **suggest the user re-evaluate each item to decide whether to fix it before merging**. ⚠️ Nit/FYI: state only the count.
-5. Full review: remind the dev to tick `[x]` and record **Action** for each item in the Domain Review part — **only once all are done may the MR be created or the change merged**.
-6. The AI fixed a ❌ **Critical** finding in this run → recommend running the re-review in **a new session** for an independent check.
-
----
-
-## Output writing rules
-
-Applies to all content in the report — Code Review findings, the Domain Review checklist, Architecture Review suggestions.
-
-**Phrasing:** per `references/writing-principles.md`. The voice of a colleague explaining to another: direct, not downplaying real problems, not exaggerating without evidence.
-
-**Links to code:**
-
-- **Short display text:** `order_service.go:42`, or `OrderService.Create` when talking about a method. Same file name in two directories → add one parent directory level (`services/order.go:42`). Do not write the full path in the text.
-- **URL relative from the report's directory** (`{report_dir}`) to the file — compute it with a tool, do not count by hand: `python3 -c "import os,sys; print(os.path.relpath(sys.argv[1], sys.argv[2]))" {file} {report_dir}`. With the default `docs/specs/{spec}/details/{detail}/reviews/`, the result starts with `../../../../../../`.
-- **Link only where the issue originates** — do not list every related file.
-
-```
-✅ [order_service.go:42](../../../../../../src/services/order_service.go#L42)
-❌ [`src/services/order_service.go:42`](../../../../../../src/services/order_service.go#L42)   — text too long
-❌ [order_service.go:42](src/services/order_service.go#L42)                                   — URL missing the prefix, broken link
-```
-
-**IDs in the spec** (BR-014, FR-02…): always add a short summary; link to the line if it can be found (grep the ID in `{detail_dir}/requirements.md`, `{detail_dir}/design.md`, `{spec_dir}/SRS.md`, `{spec_dir}/BD.md`) — e.g. `[BR-014](../requirements.md#L45) (tối đa 99 sản phẩm mỗi đơn)`. Never write an ID on its own.
-
----
-
-## Creating the report file
-
-**Template:** `templates/review-report.md`
-
-**Location:** `{report_dir}/{task}-YYMMDD-HHmm.md` — create the directory if it does not exist. Determine `{report_dir}`:
-
-| Repo | `{report_dir}` |
-|------|----------------|
-| Has `{specs_dir}/` (uses AIDLC) | `{detail_dir}/reviews/`; `{spec}`, `{detail}` per `shared/conventions.md` § Determine `{spec}` / § Determine `{detail}` |
-| No `{specs_dir}/` | Ask the user where to save the report, suggest `docs/reviews/`. Do not create a spec/detail on your own — in a repo not using AIDLC a spec directory is just clutter. Re-review: ask the user for the report path if not given |
-
-**Determine `{task}`** (kebab-case). Scope unclear → ask one short question.
-
-| Review scope | `{task}` | Example file name |
-|--------------|----------|-------------------|
-| One specific feature | Feature name | `comment-moderation-260920-1435.md` |
-| The whole detail | `full` | `full-260920-1435.md` |
-| Code per `plan_{plan}.md` | `plan-{plan}` | `plan-export-csv-260920-1435.md` |
-| Code per `cr_{cr}.md` | `cr-{cr}` | `cr-add-tag-filter-260920-1435.md` |
-| Code per `fixbug_{bug}.md` | `fixbug-{bug}` | `fixbug-login-timeout-260920-1435.md` |
-
-**Placeholders** for the Domain Review and Architecture Review parts (replace the whole content of that part):
-
-| When | Content |
-|------|---------|
-| Report just created in step 3, steps 5–6 not reached yet | `_(Not done yet.)_` |
-| Dev fixes themselves (step 4) | `_(Not done yet — dev is fixing. Run the review again once the fix is done.)_` |
-| Light review | `_(Skipped — Light review: small change, low risk. Code Review alone is sufficient to merge.)_` |
-
-Before announcing (step 7), every part of the report must have real content or one of the placeholders in the table above.
+- ❌ findings remain: ask the user whether they want to fix them themselves or with `aidlc:develop`; once fixed, re-review. Do not fix them on your own.
+- No ❌ findings left: for Full, remind the dev to confirm the Domain Review part. Then close the change with `aidlc:develop` and only after that merge, so that documents and code enter the main branch together.
+- Do not post comments on the PR or MR unless the user has asked for it.

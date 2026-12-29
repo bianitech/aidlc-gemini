@@ -1,26 +1,19 @@
-# Update Flow — Update existing test cases (step U)
+# Updating test cases
 
-> Read when `SKILL.md` step 0 chooses **Update** mode. Read input per `SKILL.md` step 1 (requirements, Quick Flow files, perspective, Gap Policy) before U.2.
+Read `case-flow.md` first. Testers compare results between runs by ID, so keep the IDs and the unchanged parts; do not rewrite the whole file.
 
-**Goal:** keep TC IDs and executed test results stable. Testers compare across versions by TC ID — renumbering or regenerating everything makes the old results meaningless.
+1. **Find what changed.** Compare the current SRS with the version recorded in the Source line of Requirement Summary (use `git log`, `git diff` of `srs.md` if available). If the old version is unknown, check each test case against the SRS. For a change, take the `D-NN` items and the Impact section in `scope.md`.
+2. **Edit exactly the affected test cases:**
 
-1. **Read the current copy** — `{name}.md` (legacy-style file → handle per `SKILL.md` § Scope first). Before editing in place → per `shared/conventions.md` § Actions requiring confirmation. Collect: the TC list (ID, Requirement, Category), the highest sequence number of each `{MODULE}` (including removed TCs — `scripts/validate_testcase.py` prints the next ID), Open Questions still open, `based-on`.
-2. **Compare requirements** — compare the current requirements with the source used for the old copy (`based-on`; if the source file is in git, use git history to see the changes). Classify each requirement: added / modified / deleted / unchanged. An old Open Question that now has an answer → treat it as an added requirement. Changes cannot be determined (source no longer exists, no history) → compare each TC against the current requirements. From the classification, determine the new version per `shared/output-conventions.md` §2.
-3. **Modify affected TCs** — edit `{name}.md` in place. Run `SKILL.md` step 2 (only the relevant groups), step 3 and step 4 for added/modified requirements:
+   | Requirement | Test case |
+   |---|---|
+   | Added, or an open question has just been answered | Add a new one, with the ID following the highest number (the script prints it in the `Next ID` line, counting removed cases too) |
+   | Changed | Edit in place, keep the ID. Reset to `Status: Not Run` and clear Actual Result and Tester, because the old result is no longer valid |
+   | Removed | Add `[REMOVED]` at the start of the title, `Status: Skipped`, and write the reason in Notes. Do not delete it from the file |
+   | Unchanged | Keep as is, including results already recorded |
 
-   | Requirement | TC handling |
-   |-------------|----------|
-   | Added | Generate new TCs |
-   | Modified | Modify related TCs in place; generate more if the change creates new cases; mark TCs that are no longer valid as removed |
-   | Deleted / out of scope | Mark related TCs as removed |
-   | Unchanged | Keep everything as-is, including execution fields |
+3. **Remove duplicates** among new cases, cases just edited and old cases in the same Category.
+4. **Update the top part of the file:** Source, Not Covered, Open Questions.
+5. **`version`, `status`** per `docs-conventions.md` § 3, § 4; filling in run results does not increase the version. If the file has ever been approved, write in the Notes of each added, edited or removed case `Added / Updated / Removed in v[new version]: [reason]`.
 
-   Rules applied when modifying:
-   - **ID:** old TCs keep their ID even when their content, priority or Category changes. New TCs continue numbering from the module's highest number found in U.1. Do not fill gaps, do not reuse IDs of removed TCs.
-   - **Modified TC:** reset `Status: Not Run`, clear `Actual Result` and `Tester` (old results no longer apply to the new case); add to Notes `Updated in v{new version} — {what changed}`.
-   - **New TC:** default execution fields; add to Notes `Added in v{new version}`.
-   - **Removed TC** (not deleted from the file): prefix the title with `[REMOVED]`, set `Status: Skipped`, add to Notes `Removed in v{new version} — {reason + related requirement}`. Keep its position. TCs removed in a previous version stay as-is and are not counted toward coverage.
-   - **Step 3:** only assign priority to new/modified TCs, do not change old TCs' priority.
-   - **Step 4:** dedup new/modified TCs against old TCs in the same Category.
-4. **Update the shared sections** — Requirement Summary, Open Questions, Test Coverage Strategy match the current requirements; frontmatter: new `version` (U.2), `based-on` if the source changed.
-5. **Check and finish** — run `SKILL.md` step 5 (Quality Gate) for the whole file; issues found → go back to U.3 or U.4. Then step 6 → 7 (if requested) → 8.
+When presenting to the user, list the IDs added, edited and removed with a one-line reason, so that testers know which parts to run again. Also list the cases whose content did not change but that pass through the part just edited and should be run again; their old results are still kept.

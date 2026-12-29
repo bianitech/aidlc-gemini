@@ -1,134 +1,99 @@
 ---
 name: retro
-version: 2.1.0
+version: 3.0.0
 license: Apache-2.0
 author: TuyenNV <tuyennv.se@gmail.com>
 description: >-
-  AIDLC self-improvement skill: writes a retro log when the user corrects or criticizes output of an aidlc skill, and moves lessons into perspectives when /aidlc:retro is called.
-  Keywords: "/aidlc:retro", "aidlc retro", "ghi retro log", "tổng hợp retro log", "cập nhật perspective từ retro",
-  "góp ý cho skill aidlc", "dọn perspective".
+  Improves the aidlc skills themselves: writes a retro log when the user corrects output of an aidlc skill, moves lessons into the project's perspectives, writes feedback for the plugin owner.
+  Keywords: "/aidlc:retro", "ghi retro log" / "write retro log", "tổng hợp retro log" / "summarize retro logs", "cập nhật perspective từ retro" / "update perspective from retro", "góp ý cho skill aidlc" / "feedback for an aidlc skill",
+  "từ giờ SRS/test case của dự án viết thế này, lưu lại" / "from now on write this project's SRS/test cases like this, save it", "dọn perspective" / "clean up perspectives".
+  Do not use for sprint retro meetings, incident postmortems, or lessons learned about the project in general.
 ---
 
 # aidlc:retro
 
-## Overview
+The user should not have to correct the same output mistake a second time. This skill records the correction, then takes the lesson to the right place: the project's own views into a perspective, the skill's shortcomings into `feedback.md` for the plugin owner.
 
-Writes a retro log when the user corrects, criticizes, or asks to redo output (documents or code) produced by an aidlc skill (called automatically by the Stop hook, without asking the user); when the user calls /aidlc:retro, it moves lessons from the retro log into the project's perspective files and writes feedback for the plugin owner.
+**Do not use when** (often confused): sprint retro meetings, postmortems, project lessons learned; fixing the wrong output (the skill that created that output does this).
 
-**Do not use when:** a sprint retro meeting, an incident postmortem, "rút kinh nghiệm" (lessons learned) about the project in general — this skill only handles output of aidlc skills and feedback for those skills themselves.
+## Locations
 
-## Path variables
+| File | Content | Who reads it |
+|---|---|---|
+| `.aidlc/retro/{YYYY-MM-DD}-{session}.yml` | Retro log of each session | This skill |
+| `.aidlc/retro/feedback.md` | Feedback for the aidlc skills | The plugin owner, who knows nothing about the project |
+| `.aidlc/perspectives/{type}.md` | The project's view on one type of document; `{type}` as in the frontmatter of that document, and `review` for review results | The aidlc skills, before writing |
 
-Read `../../shared/conventions.md` (relative to this skill's directory) first. This skill uses `{retro_dir}` and `{perspective_dir}`.
+How the skills use perspectives: `../../shared/docs-conventions.md` § 8 (relative to this skill's directory).
 
-## Four modes
+## Choose the task
 
-| Mode | Triggered by | What it does |
-|------|--------------|--------------|
-| **Log** | Called automatically by the Stop hook, or the user says "ghi retro" | Follow `references/log.md` |
-| **Reflect** | The user calls `/aidlc:retro` (any retro request other than "ghi retro", "góp ý" (feedback) and "dọn" (prune)) | Follow the process below |
-| **Direct feedback** | The user gives feedback on an aidlc skill (e.g. "the testcase skill should support Gherkin") | Follow § Direct feedback |
-| **Prune** | The user asks to prune the perspective (e.g. after upgrading the model) | Follow § Prune perspective |
+| Situation | Action |
+|---|---|
+| Called by the Stop hook, or the user says "ghi retro" / "write a retro log" | `references/log.md` |
+| The user gives feedback on an aidlc skill (e.g. "skill testcase nên hỗ trợ Gherkin" / "the testcase skill should support Gherkin") | § Direct feedback |
+| The user states a convention for how to write a type of document and wants to save it for the project | Write it straight into the perspective per § Reflect step 3; if it contradicts what is already there, ask the user. For code conventions: propose `aidlc:foundation` to the user |
+| The user asks to clean up the perspectives | § Clean up perspectives |
+| Everything else (`/aidlc:retro`, summarizing logs, updating perspectives) | § Reflect |
 
----
+## Reflect
 
-## Reflect process
+### 1. Collect and reclassify
 
-Each step does one thing. Steps 1–3 only read and decide; files are written only in steps 4–6.
+Search for `status: new` in `.aidlc/retro/*.yml` and read only the files with matches. If there are none, report "No new retro" to the user and stop.
 
-```
-1. Collect      → list of issues with status: new      (none: report and STOP)
-2. Reclassify   → root_cause/target checked
-3. Reconcile    → each lesson group has one action
-4. Write perspective
-5. Write feedback
-6. Update log
-7. Report
-```
+The classification made when logging was done in a hurry in the middle of other work, so review the `root_cause` and `target` of each issue against `references/log.md` § Classification. For `skill-gap` and `not-followed` issues: search the files of that skill to see whether it is already specified, because these two kinds need different fixes.
 
-### 1. Collect
+### 2. Decide
 
-Grep `status: new` in `{retro_dir}/*.yml`, then read only the files with matches.
+Merge the lessons with the same `target` and the same idea into one group, keeping the repeat count and the sources `{file}#{id}`. Read the target file, then assign each group one action:
 
-→ No issues: report "No new retro" and STOP.
+| Action | When | Write to the issue |
+|---|---|---|
+| `add` | The target file does not have this idea yet | `status: applied`, `applied_to: {target file}` |
+| `bump` | `feedback.md` already has an entry for the same skill and the same problem: update Source, the count and Severity | `status: applied`, `applied_to` |
+| `exists` | The perspective already has this idea | `status: applied`, `applied_to` |
+| `conflict` | Contradicts what is already in the perspective | Keep `status: new`, ask the user |
+| `handoff` | `target: foundation` | Keep `status: new`, propose it to the user (step 4) |
+| `skip` | Reclassified as `target: none` | `status: skipped` |
 
-### 2. Reclassify
+**A mistake repeated 3 times or more** (the total count of the entry in `feedback.md`): besides the feedback, also write the lesson into the perspective of that document type, because the project keeps hitting the mistake until the plugin is fixed. Below 3 times, do not write it, because the perspective is loaded into every skill run and unnecessary rules dilute the context.
 
-The classification was set by Log mode in the middle of the work, so it may be wrong. Review each issue against § Classification in `references/log.md` and remember which issues change `root_cause`/`target`. Do not edit files in this step; step 6 writes them.
+### 3. Write
 
-### 3. Reconcile
+- **Perspective:** add to a suitable section; if there is none, add at the end. A new file starts with `# Perspective: {type}`. Write anything that can be checked as a checklist item.
+- **Feedback:** add to `.aidlc/retro/feedback.md`; a new file starts with `# Feedback for the aidlc plugin`:
 
-Merge lessons with the same `target` and the same idea (including from multiple log files) into one group. Each group keeps its repeat count and its list of sources `{file}#{id}`. Read the target files (perspective, `{retro_dir}/feedback.md`) and assign each group one action:
+  ```markdown
+  ## {skill} v{skill_version}: {short title}
 
-| Action | When |
-|--------|------|
-| `add` | The target file has no equivalent point yet, and the group meets the write threshold (below the table) |
-| `wait` | The write threshold is not met yet → do not write, let it accumulate for the next retro |
-| `exists` | The perspective already has an equivalent point → do not write |
-| `bump` | `feedback.md` already has an entry for the same skill and the same problem → only update **Source** and the count |
-| `conflict` | Contradicts an existing point in the perspective → do not write, ask the user in step 7 |
-| `skip` | `target: none` |
+  - **Type:** skill-gap / not-followed
+  - **Severity:** high / medium / low
+  - **Problem:** {how the output was wrong}
+  - **Evidence:** {evidence, with project data anonymized}
+  - **Suggested fix:** {file in the skill if identifiable}: {content to add or change}
+  - **Source:** {file}#{id}, ... ({n} times)
+  ```
 
-**Write threshold for perspective** (`target: perspective:<file>`) — the perspective is a guardrail loaded into every skill run, so only write what is certainly useful:
+  - This file leaves the project: replace customer names, system names, business logic and real data with generic descriptions.
+  - Severity `high`: the wrong output causes a functional or security bug, or is repeated 3 times or more. `low`: only about presentation. Everything else, and direct feedback, is `medium`.
+  - `not-followed`: state where the skill already specifies it, and suggest making that rule easier to notice instead of writing it once more.
+- **Log:** write the changed `root_cause` and `target`, and the `status` per the table in step 2.
 
-- The lesson is a **project convention or fact** that the user stated explicitly (terminology, level of detail, naming conventions, focus) → write it immediately.
-- The lesson is a **recurring AI mistake** (output wrong in this way, so avoid it) → only write it when the group has **3 occurrences** or more, counting issues still at `status: new` from previous retros. Not enough yet → `wait`.
+### 4. Report
 
-`target: feedback` has no threshold — the repeat count is already reflected in the entry's **Severity**.
-
-### 4. Write perspective
-
-Apply the `add` groups with `target: perspective:<file>` to `{perspective_dir}/<file>`. If the file does not exist, create it with the heading `# Perspective — {artifact}`. Add the lesson to a suitable existing section; if there is none, add it at the end. Lessons that can be checked go into the checklist section.
-
-### 5. Write feedback
-
-Apply the `add` and `bump` groups with `target: feedback` to `{retro_dir}/feedback.md` (create it if missing). The plugin owner collects this file. Each new entry follows this format:
-
-```markdown
-## {skill} v{skill_version} — {short title}
-
-- **Type:** skill-gap | not-followed
-- **Severity:** high | medium | low
-- **Problem:** {how the output was wrong}
-- **Evidence:** {evidence, with project data anonymized}
-- **Suggested fix:** {file in the skill if identifiable} — {what to add/change}
-- **Source:** {file}#{id}, … ({n} times)
-```
-
-- **Anonymize project data:** this file leaves the project, so replace customer names, system names, business logic and real data with generic descriptions.
-- **Severity:** `high` when the wrong output causes a functional/security bug, or repeats 3 times or more. `low` when it is only about presentation. Otherwise `medium`.
-- **`not-followed`:** record where the skill already specifies it. The suggested fix should make that instruction more prominent (move it into Red Flags/Gate, place it near the step that uses it) rather than repeat the instruction.
-
-### 6. Update log
-
-In each log file, write the `root_cause`/`target` changed in step 2 and set `status` according to the action from step 3:
-
-| Action | Write to the issue |
-|--------|--------------------|
-| `add`, `exists`, `bump` | `status: applied`, `applied_to: <target file>` |
-| `skip` | `status: skipped` |
-| `conflict`, `wait` | Keep `status: new` so it is handled again next time |
-
-### 7. Report
-
-Short report: the perspective files edited along with the lessons added, the number of new or updated feedback entries, the number of `wait` groups (with their current count), the number of skipped issues, and a question for each `conflict` group.
-
----
+Report to the user: the perspective files edited with the content added; the number of new and updated feedback entries; the number of issues skipped; a question for each `conflict` group. When the user answers a `conflict`: if the user chooses the new way, edit the old item in the perspective and the issue becomes `applied`; if the user keeps the old way, the issue becomes `skipped`. For the `handoff` groups: state each convention and ask the user whether to record it in the TDD, playbook with `aidlc:foundation`; once it is recorded the issue becomes `applied`, and if the user declines it becomes `skipped`.
 
 ## Direct feedback
 
-Feedback that does not come from a corrected output, so it does not go through the retro log.
-
-1. Identify the skill the feedback is about and the `version` in that skill's `SKILL.md` front-matter. Unclear which skill → ask the user one question.
-2. Read `{retro_dir}/feedback.md`: an entry with the same skill and the same problem already exists → update **Source** (add `user, {YYYY-MM-DD}`) and the count; none yet → add an entry following the format in § 5. Write feedback, with **Type:** `skill-gap`, **Evidence:** the user's feedback sentence (with project data anonymized), **Source:** `user, {YYYY-MM-DD}`.
+1. Identify the skill and the `version` in the frontmatter of that skill's `SKILL.md`. If it is unclear which skill, ask the user one question. If the skill already has what the user wants, just show the user where it is; if the user still wants to give feedback, record the part that is missing.
+2. Write to `feedback.md` in the format above (if there is already an entry for the same problem, update that entry): Type is `skill-gap`, Evidence is the feedback sentence with project data anonymized, Source is `user, {YYYY-MM-DD}`.
 3. Tell the user in one line: the file and the entry written.
 
----
+## Clean up perspectives
 
-## Prune perspective
+Newer models often avoid the mistakes of older models on their own; unnecessary rules only dilute the context.
 
-A new model often fixes the old model's mistakes on its own; outdated guardrails only dilute the context.
-
-1. Read the files in `{perspective_dir}/`. For each item of the **AI mistake to avoid** kind, propose `keep` or `delete` with a short reason (e.g. there are still new issues with the same idea in recent retro logs → keep). Items that are a project convention or fact → always keep, do not put them in the list.
-2. Present the list to the user. **Only delete the items the user confirms.**
-3. Report the files edited and the items deleted.
+1. Read the files in `.aidlc/perspectives/`. For each item of the kind "AI mistake to avoid": propose keeping or deleting it, with a reason (e.g. keep it if recent retro logs still show this mistake). Always keep the project's conventions and facts; do not put them in the list.
+2. Present the list to the user. Delete only the items the user confirms.
+3. Report to the user the files edited and the items deleted.

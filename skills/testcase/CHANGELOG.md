@@ -2,6 +2,27 @@
 
 Records notable changes to the `aidlc-testcase` skill, starting from the current version (`version` in the `SKILL.md` frontmatter). Format based on [Keep a Changelog](https://keepachangelog.com/), versioning per [Semantic Versioning](https://semver.org/).
 
+## [9.0.0]
+
+### Added
+
+- **Test plan** (`plan-flow.md`, `templates/testing/test-plan.md`): `docs/testing/test-plan.md` shared by the whole project, covering test levels, environments, data, entry and exit criteria, bug management.
+- **Cross-feature test suites** (`suite-flow.md`): `docs/testing/suites/{integration,contract,e2e,performance}/`.
+- **Test cases for a change** (`case-flow.md`): written as soon as `scope.md` is approved, citing `CR-018#D-02`; switched to the IDs in the SRS when the change is closed.
+- **Not Covered section** (`templates/features/_feature/testcases/_name.md`): requirements not checked in this file, with the reason.
+
+### Changed
+
+- **BREAKING — Location of test case files** (whole skill): `docs/features/{feature}/testcases/{name}.md` replaces `docs/specs/{spec}/testcases/`; IDs `TC-{FEATURE}-{NNN}` are numbered continuously across the whole feature.
+- **BREAKING — Frontmatter and config follow `shared/docs-conventions.md`** (whole skill): `traces` replaces `based-on`; project templates are in `.aidlc/templates/`, the perspective is in `.aidlc/perspectives/testcase.md`.
+- **BREAKING — How to call the validation script** (`scripts/validate_testcase.py`): pass the feature directory, the script compares with `srs.md` by itself and combines all files in `testcases/`; dropped `--source`. Also checks `ERR` and IDs that are not in the SRS.
+- **Validation no longer needs `openpyxl`** (`scripts/testcase_parser.py`): markdown reading split out of the Excel export script, shared by the two export scripts.
+- **Four reference files merged into one** (`references/case-guidelines.md`): how to write, priority, removing duplicates.
+
+### Removed
+
+- **`README.md`, `references/quality-gate.md`**: the content still in use is in § Acceptance criteria of each flow file.
+
 ## [8.0.1]
 
 ### Changed

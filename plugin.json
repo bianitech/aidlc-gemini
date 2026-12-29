@@ -1,13 +1,13 @@
 {
   "name": "aidlc",
   "displayName": "AI-DLC",
-  "version": "0.11.2",
-  "description": "AI Development Lifecycle: spec (SRS/BD), develop (steering -> requirements -> design -> tasks -> code, quick flow), test case generation, code review, and retro.",
+  "version": "1.0.0",
+  "description": "AI Development Lifecycle: foundation (SRD, SAD, TDD, playbook, runbook), spec (SRS/BD, API, DB), develop (change, DD, code), testcase (test case, test plan), review, decision (SDD, RFC, ADR) and retro (auto-updates perspectives from output mistakes).",
   "author": "TuyenNV",
   "repository": "https://github.com/bianitech/aidlc-gemini",
   "suggestedPrompts": [
-    "Create steering for the current project",
-    "Create spec (SRS/BD) or requirements/design/tasks for a new feature",
+    "Initialize docs for the current project",
+    "Write the SRS for a new feature",
     "Review recent code changes following the AI-DLC process"
   ]
 }

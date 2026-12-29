@@ -1,155 +1,86 @@
 ---
 name: spec
-version: 7.0.0
+version: 8.0.0
 license: Apache-2.0
 author: TuyenNV <tuyennv.se@gmail.com>
 description: >-
-  Create or update SRS and BD (Basic Design) specification documents for a screen/feature, including from wireframes, mockups or Figma; supports DOCX export.
-  Keywords: "SRS", "BD", "basic design", "software requirements specification", "functional spec", "screen spec",
-  "spec màn hình", "đặc tả màn hình/chức năng", "sửa/cập nhật SRS/BD", "xuất SRS/BD sang Word/DOCX".
+  Create or update the specification of a feature or screen: SRS, BD (Basic Design), API contract, DB design (ERD, tables) and shared common spec;
+  takes input from HLR, wireframe, mockup, Figma; exports SRS/BD to DOCX.
+  Keywords: "SRS", "BD", "basic design", "functional spec", "screen spec", "đặc tả màn hình/chức năng", "user story", "acceptance criteria", "thiết kế API", "API design", "API contract",
+  "thiết kế bảng", "table design", "thiết kế DB", "DB design", "ERD", "screenflow", "message list", "mã lỗi chung", "common error codes", "xuất SRS/BD sang Word", "export SRS/BD to Word".
+  Do not use for detail design, writing code, writing migrations, or changing the behavior of a feature that is already coded.
 ---
 
-# aidlc:spec (SRS + BD for each screen / feature)
+# aidlc:spec
 
-## Purpose
-
-This skill handles **two types of specification documents** in the AIDLC pipeline:
-
-| Document | Answers the question | Flow file |
-|----------|----------------|-----------|
-| **SRS** — Software Requirements Specification | What does the customer want? | `./srs-flow.md` |
-| **BD** — Basic Design | What high-level solution does dev propose? | `./bd-flow.md` |
+Specifies a feature before it is coded: what the customer needs (SRS), what the overall solution is (BD), and how the parties communicate with each other (API, DB). These documents are fixed first so that teams can work in parallel without waiting for each other.
 
 **Do not use when** (commonly confused):
-- "technical design", "detailed design", "thiết kế kỹ thuật", `design.md`, `requirements.md`, `tasks.md` for a detail → the `aidlc:develop` skill (Spec Flow). The BD is only the high-level solution shared by all teams.
-- Exporting Word for a file other than `SRS.md`/`BD.md` (README, other documents) → not part of this skill.
 
-## Read config
+- Detail Design, splitting tasks, writing code or migration files, changing a running feature (CR, bug): `aidlc:develop`.
+- Function list, glossary, system-wide NFR, architecture: `aidlc:foundation`.
+- Exporting Word for a file that is not an SRS or BD: not part of this skill.
 
-Read `../../shared/conventions.md` (relative to this skill's directory) first. This skill uses `{spec_dir}` (the spec layer — SRS, BD, wireframes shared by all teams) and does not write to `details/`.
+## Documents
 
-The perspective files (`{perspective_dir}/SRS.md`, `{perspective_dir}/BD.md`) are read at the writing step in each flow file — both when creating and in Edit Mode. Installing a package for a script, overwriting or editing an existing `SRS.md`/`BD.md` in place → per `shared/conventions.md` § Actions requiring confirmation.
+| Document | Location in `{docs_dir}/` | Answers the question | Read when writing |
+|---|---|---|---|
+| SRS | `features/{feature}/srs.md` | What does the customer want? | `srs-flow.md` |
+| BD | `features/{feature}/bd.md` | How is it solved, at the overview level? | `bd-flow.md` |
+| API contract | `interfaces/contracts/api/{service}/` | How do the two sides call each other? | `interface-flow.md` |
+| DB design | `interfaces/databases/{database}/` | How is the data stored? | `interface-flow.md` |
+| Common spec | `system/common-spec/` | Which conventions are shared by two or more features? | `common-flow.md` |
 
----
+`templates/` has the same directory tree as `{docs_dir}/`; `_feature`, `_service`, `_database` stand for the real names.
 
 ## Process
 
-Each step below has a detailed section with the same number.
+### 1. Prepare
 
-```
-0. Routing — determine what to do (do not ask the user)
-1. Run the flow up to the user-approval GATE   (srs-flow.md or bd-flow.md — picks Create / Edit Mode by itself)
-2. SRS → BD: SRS approved → run bd-flow.md up to its approval GATE
-3. Export DOCX                        (only when the user asks, after the document is approved)
-4. Report results + suggest next steps
-```
+Read `../../shared/docs-conventions.md` (relative to this skill's directory), `{docs_dir}/README.md` if it exists, then determine `{feature}`. Choose the work yourself from the first matching row; do not ask the user which type of document they want:
 
-## 0. Routing
+| Situation | Action |
+|---|---|
+| The user only asks to export Word from an existing file | § Export to DOCX |
+| The user approves a document, possibly together with a request to do the next step | Do step 4 for that document, then go through this table again for the remaining request |
+| The document already exists and needs to be edited | `update-flow.md` instead of step 2 |
+| Both SRS and BD are requested in one go | Do `srs-flow.md` and then `bd-flow.md` without a break, keep everything at `draft` |
+| Only a BD is requested but there is no approved `srs.md` yet | Tell the user in one line, follow `srs-flow.md` first (if there is already a `draft`, present that draft for approval); do the BD only after the user approves the SRS |
+| A specific document is requested | Read the corresponding flow file |
 
-Determine **automatically** using the table, stopping at the first matching row. **DO NOT ASK the user** "do you want an SRS or a BD". If the user states it explicitly → follow the request.
+### 2. Write
 
-| Request | Flow | Next step |
-|---------|-------|-----------|
-| The `.md` file already exists, the user only asks to export Word/DOCX | Export DOCX only | Step 3 → 4 |
-| Both SRS and BD; or BD when `{spec_dir}/SRS.md` does not exist yet | **SRS → BD** | Step 1 (SRS) → 2 |
-| "viết/sửa BD", "basic design" and `{spec_dir}/SRS.md` already exists | **BD mode** | Step 1 with `./bd-flow.md` |
-| Everything else (SRS, spec, specification, wireframe...) | **SRS mode** | Step 1 with `./srs-flow.md` |
+Follow the corresponding flow file and template.
 
-SRS → BD flow: tell the user in one line before starting — _"There is no SRS for {spec} yet, I will write the SRS first and then do the BD."_
+### 3. Check
 
-## 1. Run the flow
-
-Read the corresponding flow file and follow it up to the user-approval GATE (SRS: GATE 3 · BD: GATE 2 · Edit Mode: GATE Edit). The flow file picks Create or Edit Mode by itself based on the existing files.
-
-## 2. SRS → BD
-
-Applies only to the SRS → BD flow. After the user approves the SRS (GATE 3) → run `./bd-flow.md` from STEP 0. Not approved → do not start the BD (the BD is based on the finalized SRS).
-
----
-
-## 3. Export DOCX
-
-Only when the user asks for output in `.doc` or `.docx` format. Not requested → skip this step.
-
-1. Export only after the `.md` file has been approved by the user (steps 1–2), or the `.md` file already exists (export-DOCX-only flow). Exporting before approval and then editing per feedback → the DOCX drifts from the `.md`.
-2. Run the export script:
+If there is an `srs.md` or `bd.md`, run this until there are no errors:
 
 ```bash
-python3 <skill-dir>/scripts/export_doc.py {spec_dir}/SRS.md [output.docx]
-python3 <skill-dir>/scripts/export_doc.py  {spec_dir}/BD.md  [output.docx]
+python <skill-dir>/scripts/validate_spec.py {docs_dir}/features/{feature}
 ```
 
-- `<skill-dir>` = path to the `spec` skill directory (containing this SKILL.md file).
-- If `output.docx` is not specified, the docx file is created in the same directory as the `.md` file.
-- The script needs the `python-docx` package; missing → ask the user before installing (`shared/conventions.md` § Actions requiring confirmation).
-- Editing the `.md` after exporting → export again so the DOCX matches.
+This script checks the IDs in the SRS, BRs not used yet, the IDs that the BD references, and FRs not yet covered in the BD.
 
----
+For every document: run `index` and `check` (`docs-conventions.md` § 6), then check it against § Acceptance criteria of the flow file. If a script cannot be run, tell the user; do not treat it as passed.
 
-## 4. Report results
+### 4. Gate
 
-After the final approval GATE of the run (and step 3 if any), report briefly:
+Present the document to the user and stop: the files created or edited, at most 5 points the user needs to decide first (with the option currently written in the document), and the number of remaining Open Questions. Move on to the BD only after the SRS is approved. The BD and the `interfaces/` files created with it are presented and approved together.
 
-1. Paths of files created/edited (`SRS.md`, `BD.md`, `.docx`, marked wireframes).
-2. Number of Open Questions (SRS) / Open Issues (BD) still open.
-3. Suggest next steps, mentioning only steps not yet done:
-   - SRS done → write the BD (this skill), generate test cases (`aidlc:testcase`), or draft `requirements.md` for each detail (`aidlc:develop`).
-   - BD done → draft the implementation spec for each detail (`aidlc:develop`).
+- The user approves: change `status` to `approved`, add one row to `{docs_dir}/CHANGELOG.md`, run `check` again. Open Questions that are still open do not block approval; state which of them affect the next step. An SRS needs the customer's confirmation, so before changing the status ask the user whether the customer has confirmed it.
+- The user approves with requested edits: if you edit exactly as the user stated, set `approved` right away. If you have to add content the user has not seen, keep `draft` and present the added part again.
 
----
+### 5. Finish
 
-## Output location
+After the user approves, report the new `status` and what should be done next: for an SRS, write the BD or use `aidlc:testcase`; for a BD, API or table, use `aidlc:develop`.
 
-```
-{spec_dir}/
-├── SRS.md           ← SRS
-├── SRS.docx         ← DOCX export (when requested)
-├── BD.md            ← BD (same directory as the SRS)
-├── BD.docx          ← DOCX export (when requested)
-└── wireframes/      ← All wireframes (marked HTML, images, PDF...)
-    └── {name}_marked.html
+## Export to DOCX
+
+Only when the user asks for it, and after the `.md` file has been approved; if you export first and edit later, the two versions drift apart.
+
+```bash
+python <skill-dir>/scripts/export_doc.py {file.md} [output.docx]
 ```
 
-- `{spec_dir}` = `{specs_dir}/{spec}`, relative to the **workspace root**. Create it if it does not exist.
-- `{spec}` = kebab-case slug of the screen/feature name (e.g. `login-screen`, `payment-transfer`). Determined per `shared/conventions.md` § Determine `{spec}`.
-- The `testcases/` and `details/` directories in `{spec_dir}` belong to the testcase and develop skills — this skill does not write to them.
-
----
-
-## ID Convention — Shared by SRS and BD
-
-### SRS IDs
-
-Change this table → update `DIGITS` in `scripts/validate_srs.py`.
-
-| Type | Format | Example |
-|------|--------|-------|
-| Business Rule | `BR-NNN` | BR-001, BR-002 |
-| Wireframe | `WF-NN` | WF-01, WF-02 |
-| UI Component | `UI-NN` | UI-01, UI-02 |
-| Error Message | `ERR-NNN` | ERR-001, ERR-002 |
-| Functional Requirement | `FR-NN` | FR-01, FR-02 |
-| Performance | `PERF-NN` | PERF-01 |
-| Security | `SEC-NN` | SEC-01 |
-| Logging | `LOG-NN` | LOG-01 |
-| Monitoring | `MON-NN` | MON-01 |
-| Availability | `AVL-NN` | AVL-01 |
-| Compatibility | `CMP-NN` | CMP-01 |
-| Open Question | `OQ-NN` | OQ-01 |
-
-### BD IDs (prefix `BD-`)
-
-| Type | Format | Example |
-|------|--------|-------|
-| Interface | `BD-IF-NN` | BD-IF-01, BD-IF-02 |
-| Risk | `BD-RISK-NN` | BD-RISK-01, BD-RISK-02 |
-| Open Issue | `BD-OI-NN` | BD-OI-01, BD-OI-02 |
-
-- BD **referencing the SRS** → use the SRS IDs as-is (FR-NN, BR-NNN, SEC-NN...).
-- BD **referencing another BD** → write `[CROSS-REF: {spec}/BD.md]`.
-
----
-
-## Requirement Language — Shared
-
-How to write requirement sentences (mandatory level, forbidden words, user permissions): `./references/br-fr-guidelines.md` §5.
+If no output is given, the file is created in the same directory as the `.md` file. If the `python-docx` package is missing, ask the user before installing it.

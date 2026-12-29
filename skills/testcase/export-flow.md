@@ -1,26 +1,19 @@
-# Export Flow — Export Excel (step 7)
+# Export to Excel
 
-> Read when the user asks to export test cases to Excel/xlsx (`SKILL.md` step 7). Not requested → do not read this file.
+The `.md` file is the original; the Excel file is a snapshot sent to testers, so its name includes the version.
 
-1. Identify the source markdown file: `{spec_dir}/testcases/{name}.md`. The `{version}` in the xlsx file name comes from this file's frontmatter — the xlsx file is a snapshot sent to testers, so keep the version in the name to tell sent copies apart.
-2. `{name}-{version}.xlsx` with the same version already exists (a copy already sent to testers) → ask the user whether to overwrite or bump the version first, since overwriting loses the copy testers are holding.
-3. Choose the script by the project's template:
+1. If the source file is still `draft`, export it anyway, and remind the user that this version has not been approved yet.
+2. Destination: the same directory, named `{name}-{version}.xlsx`. If a file with the same name already exists, ask the user whether to overwrite it or use another name, because testers may have already filled in results there.
+3. Run:
 
-   **`{template_dir}/testcase.xlsx` exists:**
    ```bash
-   python3 <skill-dir>/scripts/export_xls_with_template.py \
-     --input "{spec_dir}/testcases/{name}.md" \
-     --template "{template_dir}/testcase.xlsx" \
-     --output "{spec_dir}/testcases/{name}-{version}.xlsx"
+   # The project has .aidlc/templates/testcase.xlsx
+   python <skill-dir>/scripts/export_xls_with_template.py --input {file.md} --template .aidlc/templates/testcase.xlsx --output {file.xlsx}
+   # No project-specific template
+   python <skill-dir>/scripts/export_xls.py --input {file.md} --output {file.xlsx}
    ```
 
-   **No template:**
-   ```bash
-   python3 <skill-dir>/scripts/export_xls.py \
-     --input "{spec_dir}/testcases/{name}.md" \
-     --output "{spec_dir}/testcases/{name}-{version}.xlsx"
-   ```
+   If the `openpyxl` package is missing, ask the user before installing it.
+4. Compare the number of test cases printed by the script with the number of test cases in the `.md` file, then tell the user the file path.
 
-   `<skill-dir>` = the `testcase` skill directory (containing `SKILL.md`). The scripts need the `openpyxl` package; missing → ask the user before installing it (`shared/conventions.md` § Actions requiring confirmation).
-
-4. The user asks how to create or adjust the Excel template → `docs/excel-template-guide.md`.
+If the user wants to change the Excel layout: read `references/excel-template-guide.md`; the sample file to copy is `templates/testcase.xlsx`.

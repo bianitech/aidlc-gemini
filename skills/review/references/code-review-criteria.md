@@ -1,21 +1,20 @@
-# Code inspection questions — Code Review
+# Code inspection questions
 
-> Used in the "Inspect code" step of Code Review. These are suggested questions, not a checklist to score in full: record findings only for things found and verified. If steering (`{steering_dir}/`) has its own conventions → prefer steering over default best practices.
+> Suggested questions, not a checklist to score in full: report only what was found and verified. If the project's TDD, playbook or perspective has its own conventions, follow those. Deviation from the SRS, API contract or table design: `doc-check.md`.
 >
 > Each perspective has a **Where AI often goes wrong** line — places where AI-written code often deviates, so inspect them more closely.
 
 ---
 
-## 1. Spec and scope correctness
+## 1. Scope
 
 **Where AI often goes wrong:** adds features beyond the requirement, edits files outside the scope, gets the wording right but the intent wrong.
 
-Applies only when there is a requirement source (`tasks.md` → `requirements.md` → PR description → the user's request in the session).
+Requirement sources: `scope.md`, the PR description, the user's request in the session. If there is no source, skip this section.
 
-- Does the code do everything, and only what, the requirement asks? Is there any feature, parameter, or branch nobody asked for?
+- Is there any feature, parameter, or branch nobody asked for?
 - Was any file edited outside the agreed scope?
-- Where the spec is ambiguous, which interpretation did the code choose? Is it reasonable for the business intent, or does the dev need to confirm?
-- With an approved `design.md` / BD: does the code deviate from design decisions (flow, contract, data model)? Deviation — even when technically correct → ❌ Required: fix the code or update the design document.
+- Where the requirement is ambiguous, which interpretation did the code choose? Does it fit the business intent, or does the dev need to confirm?
 
 ## 2. Correctness
 
@@ -32,7 +31,7 @@ Applies only when there is a requirement source (`tasks.md` → `requirements.md
 
 **Where AI often goes wrong:** long, repetitive code, unnecessary abstractions; names that are technically correct but diverge from project terminology.
 
-- Do variable/function/class/file names follow steering conventions and use the terminology the project uses consistently?
+- Do variable/function/class/file names follow the service's coding convention and use the terminology the project uses consistently?
 - Could it be done with less code? Is the abstraction worth the complexity it adds (no generalization until the third use case)?
 - Is logic that already exists elsewhere copy-pasted, or an existing helper rewritten?
 - Does it hand-write something the standard library or platform already does?
@@ -45,10 +44,10 @@ Applies only when there is a requirement source (`tasks.md` → `requirements.md
 
 **Where AI often goes wrong:** creates files in the wrong directory, adds its own layers, integrates against a different interface than the one defined.
 
-- Is the new file in the right directory per the architecture (`structure.md`)? Did it create its own layer/directory outside the design?
+- Is the new file in the right directory per the service's code structure? Did it create its own layer/directory outside the design?
 - Do imports/dependencies go in the right direction, without cycles?
 - Does code calling other modules use the defined interface/contract?
-- Does it break backward compatibility of a shared API/interface without a migration path in the design?
+- Does it break backward compatibility of a shared API/interface without the scope stating a migration path?
 - Is feature-specific logic placed in a shared module?
 - Does the refactor actually reduce complexity, or just move it elsewhere?
 
@@ -57,7 +56,7 @@ Applies only when there is a requirement source (`tasks.md` → `requirements.md
 **Where AI often goes wrong:** leaves credentials in code, skips validation, logs sensitive data.
 
 - Is external input validated at the right layer per the design?
-- Are permission checks present on every new endpoint/handler — including handlers the AI added beyond the list in the spec?
+- Are permission checks present on every new endpoint/handler — including handlers outside the spec?
 
 ## 6. Performance
 
@@ -77,10 +76,11 @@ Judge against the **Assumed load** line: slow or broken at that load → ❌ Req
 
 **Where AI often goes wrong:** forgets to log at important points, or logs too much.
 
-- Do logs follow the format, level and logging points defined in steering/`design.md`?
+- Do logs follow the format, level and logging points defined in the TDD (cross-cutting)?
+- Do logs expose passwords, tokens, or personal data?
 
 ## 8. Dependency
 
 **Where AI often goes wrong:** adds a library when the existing stack already does the job, uses wildcard versions.
 
-- Is the new dependency in the Approved Libraries of steering `tech.md`, or can the existing stack already do it?
+- Is the new dependency in the library list of the TDD (tech stack), or can the existing stack already do it?

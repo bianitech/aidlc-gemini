@@ -2,6 +2,19 @@
 
 Records notable changes to the `aidlc-retro` skill. The format is based on [Keep a Changelog](https://keepachangelog.com/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [3.0.0]
+
+### Added
+
+- **`handoff` action** (`SKILL.md` § Reflect, `references/log.md`): for the project's code conventions, libraries and terminology, propose recording them in the TDD, playbook or glossary with `aidlc:foundation` instead of in a perspective.
+
+### Changed
+
+- **Hook follows the new structure** (`hooks/aidlc-hooks.js`): detects a violation when code is edited before `docs/services/` has been read; does not treat files in `docs/` and `.aidlc/` as code; writes no log when the user has clearly said there is no need to read the documents.
+- **BREAKING — File locations** (whole skill): `.aidlc/retro/` and `.aidlc/perspectives/{type}.md`, with `{type}` as in the document's frontmatter.
+- **A mistake repeated 3 times or more is also written to the perspective** (`SKILL.md` § Reflect): counted per entry in `feedback.md`; dropped the `wait` action, because under the old classification table a repeated mistake could never reach the perspective.
+- **Violation of the rule to read documents** (`references/log.md`): writes `skill: docs-rule` instead of `steering-rule`.
+
 ## [2.1.0]
 
 ### Added

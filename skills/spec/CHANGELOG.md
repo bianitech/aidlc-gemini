@@ -1,5 +1,35 @@
 # Changelog
 
+## [8.0.0]
+
+### Added
+
+- **API contract and DB design** (`interface-flow.md`, `templates/interfaces/`): one file per API and per table in `interfaces/`, with `index.md` and `erd.md`. Done together with the BD or independently.
+- **Common spec** (`common-flow.md`, `templates/system/common-spec/`): screenflow, messages, error codes, code master, validation and internationalization used by two or more features.
+- **Compact SRS** (`templates/features/_feature/srs-lite.md`): user stories with acceptance criteria, used when the user asks for it.
+- **Input `brief.md`, HLR, SRD** (`srs-flow.md`): the brief is written by the dev, the skill only reads it. If there is no brief yet, ask a single round of at most 5 questions when the input is still ambiguous.
+- **`update-flow.md`**: one common editing process for every document, with a table of affected places. If an `implemented` part needs a behavior change, switch to `aidlc:develop`.
+- **Checking the BD against the SRS** (`scripts/validate_spec.py`): IDs that do not exist in the SRS, FRs not yet covered in the BD.
+
+### Changed
+
+- **BREAKING — File locations and names** (whole skill): `docs/specs/{spec}/SRS.md`, `BD.md` become `docs/features/{feature}/srs.md`, `bd.md`; wireframe images go to `assets/`.
+- **BREAKING — Frontmatter, config and writing style follow `shared/docs-conventions.md`** (whole skill): uses `id`, `status`, `traces`, `read_when`; removes `name`, `based-on`, `srs-ref`.
+- **BREAKING — BD layout** (`bd-flow.md`, `templates/features/_feature/bd.md`): removed Layer Architecture (belongs to the TDD) and the embedded schema (belongs to `interfaces/`); added Changed components, Changes to live interfaces, Solutions for NFRs; `BD-OI` IDs become `OQ-NN`, `BD-RISK` becomes `RISK-NN`.
+- **BREAKING — Assumptions in the SRS** (`srs-flow.md`, `references/br-fr-guidelines.md`): `[ASSUMPTION]`, `[PROVISIONAL]` are replaced with an `OQ-NN` ID in the Source column.
+- **`scripts/validate_srs.py` renamed to `scripts/validate_spec.py`**: takes the feature directory instead of a file path.
+- **Wireframe marking** (`references/wireframe-marking-flow.md`): moved directly into `references/`, removing a subdirectory that held only one file.
+- **DOCX** (`scripts/export_doc.py`): the metadata table shows `Traces` instead of `Based-on`, `SRS Ref`.
+
+### Fixed
+
+- **IDs of other documents counted as IDs of the SRS** (`scripts/validate_spec.py`): ignores the `SRS-X#FR-03` form and rows marked `[REMOVED]`.
+
+### Removed
+
+- **`README.md`**: duplicated the content of `SKILL.md`.
+- **`references/srs-examples.md`**: the examples duplicated the guidance in the template and in `references/br-fr-guidelines.md`.
+
 ## [7.0.0]
 
 ### Added

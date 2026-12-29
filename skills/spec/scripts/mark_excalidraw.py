@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-mark_excalidraw.py — Thêm text label hiển thị cho UI Component ID trong file Excalidraw.
+mark_excalidraw.py — Add visible text labels for UI Component IDs in an Excalidraw file.
 
-Yêu cầu: không cần package ngoài — chỉ dùng stdlib.
+Requirements: no external package — stdlib only.
 
-Điều kiện:
-    Các element trong file .excalidraw phải có customData.componentId = "UI-NN"
-    (được AI inject trước khi chạy script).
-    Script sẽ thêm text label màu đỏ tại góc trên-trái của mỗi element đó.
+Preconditions:
+    Elements in the .excalidraw file must have customData.componentId = "UI-NN"
+    (injected by the AI before the script is run).
+    The script adds a red text label at the top-left corner of each such element.
 
-Cách dùng:
+Usage:
     python3 mark_excalidraw.py <input.excalidraw> [output.excalidraw]
 """
 
@@ -28,7 +28,7 @@ def _random_seed() -> int:
 
 
 def _make_label_element(component_id: str, x: float, y: float) -> list:
-    """Tạo badge (rounded rect + text) hiển thị UI Component ID tại góc trên-trái của element."""
+    """Create a badge (rounded rect + text) showing the UI Component ID at the top-left corner of the element."""
     now = int(time.time() * 1000)
     group_id = f"__label_group_{component_id}__"
     m = re.search(r"(\d+)$", component_id)
@@ -98,7 +98,7 @@ def _make_label_element(component_id: str, x: float, y: float) -> list:
 def mark_excalidraw_ids(input_path: str, output_path: Optional[str] = None) -> None:
     input_file = Path(input_path)
     if not input_file.exists():
-        print(f"Lỗi: Không tìm thấy file '{input_path}'")
+        print(f"Error: File not found: '{input_path}'")
         sys.exit(1)
 
     if output_path is None:
@@ -109,7 +109,7 @@ def mark_excalidraw_ids(input_path: str, output_path: Optional[str] = None) -> N
     data = json.loads(input_file.read_text(encoding="utf-8"))
     elements = data.get("elements", [])
 
-    # Xóa label cũ do script tạo (idempotent re-run)
+    # Remove old labels created by the script (idempotent re-run)
     elements = [e for e in elements if not e.get("id", "").startswith("__label_")]
 
     new_labels = []
@@ -129,7 +129,7 @@ def mark_excalidraw_ids(input_path: str, output_path: Optional[str] = None) -> N
     Path(output_path).write_text(
         json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    print(f"Đã thêm {marked} label UI Component ID → {output_path}")
+    print(f"Added {marked} UI Component ID label(s) → {output_path}")
 
 
 if __name__ == "__main__":

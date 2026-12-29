@@ -2,6 +2,33 @@
 
 Records notable changes to the `aidlc-develop` skill (before 5.0.0: `aidlc-workflow`), starting from the current version (`version` in `SKILL.md` frontmatter). Format based on [Keep a Changelog](https://keepachangelog.com/), versioning follows [Semantic Versioning](https://semver.org/).
 
+## [13.0.0]
+
+### Added
+
+- **Change records** (`plan-flow.md`, `templates/changes/`): each feature, CR, bug or refactor has `docs/changes/active/{change}/scope.md`; a large change also has `tasks.md` and `qa.md`. Every document change is recorded as a `D-NN` row.
+- **Closing a change** (`close-flow.md`): check against the code, update the SRS, BD, API and tables, set them to `implemented`, write the CHANGELOG and archive the record.
+- **Compare the code with the SRS before fixing a bug** (`plan-flow.md` § Clarify): distinguishes bugs, CRs and points the SRS does not mention.
+- **Safety section** (`SKILL.md`): actions that require asking the user before running.
+- **Fixing from a review report** (`implement-flow.md`): fix ❌ findings, record Action, and leave confirmation to `aidlc:review`.
+
+### Changed
+
+- **BREAKING — `design.md` becomes a Detail Design per service** (`dd-flow.md`, `templates/features/_feature/dd/_service.md`): `docs/features/{feature}/dd/{service}.md`; schema and API contracts refer to `interfaces/` instead of being embedded.
+- **BREAKING — Spec Flow and Quick Flow merged into large change and small change** (`SKILL.md`): the `fixbug_*`, `cr_*`, `plan_*` files are replaced with `scope.md`.
+- **BREAKING — Frontmatter and config per `shared/docs-conventions.md`** (whole skill).
+- **A new feature without an approved SRS is sent to `aidlc:spec`** (`SKILL.md` step 2): the user may still choose to code right away.
+- **Scope and DD are presented in the same turn** (`SKILL.md` step 3): one less wait for approval than requirements → design → tasks.
+- **Criteria for writing code and for handling deviations from the plan** moved into `implement-flow.md`; document quality criteria are in § Acceptance criteria of each flow file.
+
+### Removed
+
+- **BREAKING — Old conventions and config** (`shared/conventions.md`, `shared/output-conventions.md`, `shared/aidlc.config.yml`): replaced with `shared/docs-conventions.md` and `.aidlc/config.yml`.
+- **Hook that reminded about test cases when creating `tasks.md`** (`hooks/hooks.json`): `implement-flow.md` already gives the reminder.
+- **BREAKING — Steering Flow** (`steering-flow.md`, `templates/{overview,product,tech,structure}.md`, `templates/details/`): replaced with `aidlc:foundation`.
+- **BREAKING — `requirements.md`**: requirements live in the SRS, and the part that changes in each change lives in `scope.md`.
+- **`references/`, `scripts/check_doc.py`, `README.md`**: content still in use has moved into the flow files; placeholder checks use `shared/scripts/aidlc_docs.py`.
+
 ## [12.0.1]
 
 ### Changed

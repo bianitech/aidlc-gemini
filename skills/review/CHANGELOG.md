@@ -2,6 +2,21 @@
 
 Notable changes to the `aidlc-review` skill. Format based on [Keep a Changelog](https://keepachangelog.com/), versioned with [Semantic Versioning](https://semver.org/).
 
+## [11.0.0]
+
+### Added
+
+- **Checking code against documents** (`references/doc-check.md`): compares with the SRS, API contract, table design, DD and the `D-NN` of the change; the report has a Checked against line.
+- **Answering in the chat** (`SKILL.md` § Output): when the code does not belong to any change, no file is created.
+
+### Changed
+
+- **BREAKING — Report location** (`report-flow.md`): `docs/changes/active/{change}/reviews/{scope}-{YYMMDD-HHmm}.md`.
+- **BREAKING — No longer fixes issues in the report by itself** (`SKILL.md` step 5): fixing moves to `aidlc:develop`, and only a re-review confirms that they are resolved.
+- **BREAKING — Reads TDD and playbook instead of steering**; config per `shared/docs-conventions.md` (whole skill).
+- **`SKILL.md` only orchestrates now**: how to write the report moves to `report-flow.md`.
+- **Impact scope analysis cut from 573 to about 30 lines** (`references/impact-analysis.md`): keeps the evidence rules and the table format; runs when enabled in the config or when the user asks.
+
 ## [10.0.1]
 
 ### Fixed

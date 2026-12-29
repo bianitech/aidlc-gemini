@@ -1,17 +1,16 @@
-# Re-review Flow — Reviewing again after a fix (step R)
+# Re-review
 
-> Read when `SKILL.md` step 0 selects **Re-review**. The step numbers mentioned (steps 3.1, 3.3–3.5, 4, 5, 7) are steps in `SKILL.md`; finding format, severity levels and writing rules also follow `SKILL.md`.
+Read `report-flow.md` to keep the format correct. Update the old report, do not create a new file, so that it is visible how many rounds of fixing an issue has gone through. If there are several reports, choose the newest one with the same scope that still has unresolved findings.
 
-1. **Read the report** selected in step 0.
-2. **Determine what to check** — the diff from the commit recorded in the **Commit** line to HEAD. Report has no Commit line → ask the user for the scope of code that changed.
-3. **Re-check:**
-   - ❌ findings not yet `[x]`, and ⚠️ findings that already have an **Action**.
-   - Existing findings keep their severity. Change it only with new evidence (code changed, a new concrete scenario found) — record the reason in History.
-   - ⚠️ findings whose **Action** declines with a reasonable justification → count as passed; do not raise the severity, do not re-raise them as new findings.
-   - New code in the diff: re-run step 3.1 (test/lint), 3.3–3.5 for this part only — new findings must also pass the 3 questions in step 3.4.
-   - Resolved findings and findings unrelated to the diff stay unchanged, not re-checked.
-4. **Update the report** (same file, do not create a new file):
-   - Passed → resolve + History `Round {N} (…): passed`. Not passed → History `Round {N} (…): not passed — {reason}`.
-   - New bug → new finding, next sequence number.
-   - Update the **Commit**, **Verification**, **Not checked** lines and the summary line.
-5. Unresolved ❌ findings remain → step 4. None left → step 5 (generate the Domain Review / Architecture Review parts if they still have placeholders; if already present, keep them unchanged) → step 7. Keep the flow per the **Flow** line in the report: Light review → keep the Light review placeholders, do not generate these two parts.
+1. **Scope:** the diff from the commit recorded in the report to the current state, including uncommitted changes. If the report says "kèm thay đổi chưa commit" / "with uncommitted changes" or "không có git" / "no git", reread the files related to each finding instead of relying on the diff.
+2. **Re-check:**
+   - Every ❌ finding not yet `[x]`, and every ⚠️ finding that already has an Action. Check using code and tests, do not rely on what the Action says.
+   - A ⚠️ finding whose Action gives a reasonable justification for not fixing counts as resolved; do not raise it again.
+   - A ❌ finding whose Action declines to fix: if the justification is right, lower the severity and record the reason; if it is wrong, keep the finding and reply to that justification.
+   - New code: run steps 3 and 4 of `SKILL.md` for this part only.
+3. **Update the report:**
+   - Passed: `[ ]` becomes `[x]`, the icon becomes ✅. For each finding re-checked, add a line `**Round {N}** ({YYYY-MM-DD HH:mm}): passed` or `not passed, {reason}`; the first review is round 1, so re-reviews start from round 2. Do not delete old lines. For a finding that has not passed, fix the link to match the current line of code.
+   - New issue: add a new finding with the next number.
+   - The Commit, Date (add the re-review date), Verification, Checked against, Not checked and Summary lines.
+4. No ❌ findings left and the flow is Full: write the Domain Review and Architecture Review if they do not exist yet; if they do, only add items for the new code. Include the questions kept from previous rounds.
+5. Report the results per step 5 of `SKILL.md`.

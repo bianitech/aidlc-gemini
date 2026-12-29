@@ -1,22 +1,25 @@
 # AIDLC plugin — always-on rules
 
-## Process priority
+## Choosing a skill
 
-When the user asks for software development work (steering, spec, implementation, bug fix, CR, small feature), use the `aidlc` plugin's `develop` skill BEFORE any other built-in workflow. Skip this when the user explicitly specifies a different process.
+If the request matches the table below, use that skill BEFORE any other built-in workflow, unless the user specifies a different process. If the user only asks a question that needs an answer, answer it directly without calling a skill.
 
 | User request | Skill (in `aidlc` plugin) |
-|--------------|---------------------------|
-| Steering, requirements/design/tasks, technical/detailed design, implementing from `tasks.md`, bug fix, "lỗi", "crash", hotfix, CR, small feature, writing unit/e2e tests in code | `develop` |
-| SRS, BD (Basic Design), screen/function specification for the customer, exporting SRS/BD to DOCX | `spec` |
-| QA test cases for testers (documents, not test code), "gen test case", test scenarios, test case Excel export | `testcase` |
-| Code review (stated directly: "review đi", "review PR"; or implied: "is this code ready to merge?", preparing to merge/ship/push) | `review` — use the skill instead of reviewing on your own |
-| `/retro`, summarizing retro logs, updating perspectives from retro logs, feedback for an aidlc skill | `retro` |
+|---|---|
+| Foundation documents: SRD, SAD, TDD, playbook, code conventions, data migration, deployment, runbook, "khởi tạo docs" / "initialize docs" | `foundation` |
+| Specification of a feature or screen that is **not coded yet**: SRS, BD, API contract, table design, common spec; exporting SRS/BD to DOCX | `spec` |
+| Any work that edits code: implementing a feature, detail design, a CR or a behavior change of something **already coded**, "lỗi" / "bug", "crash", hotfix, refactor, automated tests | `develop` |
+| Test cases and test plans for testers to run manually; Excel export | `testcase` |
+| Code review, even when asked indirectly ("code này đã ổn để merge chưa?" / "is this code ready to merge?") | `review`; do not review on your own |
+| Writing an SDD, RFC or ADR; deciding or replacing a technical decision | `decision` |
+| `/retro`, summarizing retro logs, feedback for an aidlc skill | `retro` |
 
-- Suggesting a review / test cases after coding: ask only once, do not repeat if the user declines.
-- After creating `.../details/<detail>/tasks.md` and the user approves it, if `<specDir>/testcases/` has no test cases for this scope, ask the user one short question: whether they want to create test cases with the `testcase` skill. Ask only once; do not ask again if the user declines.
+Suggest a review or test cases after coding only once; do not repeat it if the user declines.
 
-## Steering is project rules
+## Project documents are mandatory rules
 
-If a steering directory exists (`steering_dir` in `aidlc.config.yml`, default `docs/steerings`): **before analyzing, designing, choosing a solution or editing code for the project, you MUST read steering, even for small changes, following a mockup or Vibe code. Do not judge a request as "small" to skip it.** Read `overview.md` and the `product.md` of the current project (`{steering_dir}/{project}/product.md`; project = the projects in the `projects` field of the document being worked on, or the project whose code path in `overview.md` contains the files being edited; unclear → ask the user; several projects → read the steering of each project). `product.md` is the entry point: other steering files (`tech.md`, `structure.md`, `details/*.md`) are read only when the current work matches the "When to read" column in Section 0 (Steering Map); when writing or changing code, always read `tech.md` and `structure.md`. Follow steering as project rules.
+Applies when `docs/README.md` has `id: DOCS` (another directory if `.aidlc/config.yml` declares `docs_dir`).
 
-When a project rule (`AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.agents/rules/`) and steering both address the same criterion but differ → the project rule wins; the non-conflicting parts of steering still apply.
+- **Before analyzing, designing or editing code, you MUST read `services/{service}/README.md`** of the service that contains the file being worked on, then read the files that its "When to read" table requires. This also applies to small changes, following a mockup or vibe coding; do not judge a change as "small" on your own to skip it. Look up `{service}` in the Code column of the Services table; if it is unclear, ask the user.
+- Look up other documents through the Document map in `docs/README.md`, and read them only when the current work needs them.
+- If a project rule (`AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.agents/rules/`) differs from the documents, the project rule wins; the parts that do not conflict still apply.

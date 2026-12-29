@@ -1,28 +1,14 @@
 # Architecture Review Guide
 
-> Suggested **focus points** for the reviewer: the tech lead on a merge request, or the dev when the project does not use MRs. This is a **strategic and system-level** perspective — adding what is easy to miss when looking only within the task scope, not re-confirming what was already done in the Domain Review part.
->
-> The reviewer ticks `[x]` and records **Action** for each item in the report; feedback the dev needs to fix goes as comments on the MR (if any).
+> A system perspective that adds what is easy to miss when looking only within the task scope.
 
----
+## How to choose questions
 
-## 0. Reviewer's gate — the AI does not apply it
+Read the diff and choose from the groups below according to the real risk of the change. Only groups that appear in the diff get questions.
 
-_For the reviewer when opening the report on the MR: if not satisfied, ask the dev to complete it before reviewing. The AI generates the Architecture Review part while the dev has not done the Domain Review yet, so it **does not use this gate to stop** — it still generates questions per § How the AI generates suggestions._
+**Questions must be specific and answerable right away by looking at the code** — avoid generic questions like "security đã ổn chưa?" / "is security OK?" that do not point out where.
 
-- The change includes all deliverables required by team rules (changelog, migration script, config update, related documentation…).
-- The dev has completed the Domain Review part and CI passes.
-- Relevant stakeholders have been notified and have confirmed (see DEV-A04).
-
----
-
-## How the AI generates suggestions
-
-The AI reads this PR's diff and chooses **2–4 specific questions** from the lenses list below, prioritized by the actual risk of the change. Do not list all groups evenly — only groups that actually appear in the diff get questions.
-
-**Questions must be specific and answerable right away by looking at the code** — avoid generic questions like "is security OK?" without pointing out where.
-
-**Do not repeat what has been confirmed in the Domain Review part.** If that part is done, the reviewer does not need to re-check: tests pass (DEV-A01), business correctness (DEV-A02/A03), stakeholder notification (DEV-A04), DB safety (DEV-B), naming (DEV-C).
+Do not ask again about what is already in Domain Review: tests, business rules, notifying stakeholders, DB safety, naming.
 
 ---
 
@@ -32,7 +18,7 @@ The AI reads this PR's diff and chooses **2–4 specific questions** from the le
 
 Applies when the diff changes layer/module boundaries, introduces a new pattern, or contains an important design decision.
 
-- Does the code follow the boundaries/layers defined in steering, without violating dependency direction?
+- Does the code follow the boundaries/layers defined in the SAD and TDD, without violating dependency direction?
 - Is the chosen pattern consistent with the codebase elsewhere, or does it create divergence?
 - Is any technical debt created without an explicit plan?
 
@@ -76,4 +62,4 @@ Applies when the diff adds a new feature or changes an important processing flow
 
 Applies when the diff introduces a new abstraction, a new pattern, or complex non-obvious logic.
 
-- Is the new pattern documented (steering or comments) so the team can follow it consistently?
+- Is the new pattern documented (playbook or comments) so the team can follow it consistently?

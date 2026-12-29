@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-mark_html.py — Đánh dấu UI Component ID vào wireframe HTML.
+mark_html.py — Mark UI Component IDs on an HTML wireframe.
 
-Yêu cầu:
+Requirements:
     pip install beautifulsoup4
 
-Điều kiện:
-    Các element trong HTML cần có thuộc tính data-component-id="UI-NN"
-    để script nhận diện và thêm label hiển thị phía trên element đó.
+Preconditions:
+    Elements in the HTML must have the attribute data-component-id="UI-NN"
+    so that the script can recognize them and add a visible label above each one.
 
-Cách dùng:
+Usage:
     python3 mark_html.py <input.html> [output.html]
 """
 
@@ -22,10 +22,10 @@ from typing import Optional
 try:
     from bs4 import BeautifulSoup
 except ImportError:
-    print("Thiếu package 'beautifulsoup4'. Chạy: pip install beautifulsoup4")
+    print("Missing package 'beautifulsoup4'. Run: pip install beautifulsoup4")
     sys.exit(1)
 
-# HTML void elements — không thể chứa children nên cần wrapper
+# HTML void elements — cannot contain children, so they need a wrapper
 VOID_ELEMENTS = {
     "area", "base", "br", "col", "embed", "hr", "img", "input",
     "link", "meta", "param", "source", "track", "wbr",
@@ -52,9 +52,9 @@ COMPONENT_ID_CSS = """
 }
 """
 
-# JavaScript chạy sau khi DOM load để:
-# 1. Đẩy label ra khỏi vùng bị clip bởi overflow:hidden hoặc ra ngoài viewport
-# 2. Tránh các label đè lên nhau (greedy shift-right)
+# JavaScript run after the DOM loads to:
+# 1. Move labels out of areas clipped by overflow:hidden or outside the viewport
+# 2. Keep labels from overlapping each other (greedy shift-right)
 ADJUST_LABELS_JS = """
 (function () {
   function adjustLabels() {
@@ -113,7 +113,7 @@ ADJUST_LABELS_JS = """
 
 
 def _add_position_relative(el) -> None:
-    """Thêm position: relative vào inline style của element nếu chưa có."""
+    """Add position: relative to the element's inline style if it is not there yet."""
     existing = el.get("style", "")
     if "position" not in existing:
         new_style = ("position: relative; " + existing).rstrip()
@@ -121,7 +121,7 @@ def _add_position_relative(el) -> None:
 
 
 def _make_label(soup, component_id: str):
-    """Tạo <span class="component-id"> chứa số thứ tự của ID (VD: UI-01 → 01)."""
+    """Create a <span class="component-id"> containing the sequence number of the ID (e.g. UI-01 → 01)."""
     m = re.search(r"(\d+)$", component_id)
     display_text = m.group(1) if m else component_id
     label = soup.new_tag("span")
@@ -134,7 +134,7 @@ def _make_label(soup, component_id: str):
 def mark_component_ids(input_path: str, output_path: Optional[str] = None) -> None:
     input_file = Path(input_path)
     if not input_file.exists():
-        print(f"Lỗi: Không tìm thấy file '{input_path}'")
+        print(f"Error: File not found: '{input_path}'")
         sys.exit(1)
 
     if output_path is None:
@@ -145,7 +145,7 @@ def mark_component_ids(input_path: str, output_path: Optional[str] = None) -> No
     html = input_file.read_text(encoding="utf-8")
     soup = BeautifulSoup(html, "html.parser")
 
-    # Inject CSS + JS vào <head>; tạo mới nếu chưa có
+    # Inject CSS + JS into <head>; create it if it does not exist
     head = soup.find("head")
     style_tag = soup.new_tag("style")
     style_tag.string = COMPONENT_ID_CSS
@@ -158,7 +158,7 @@ def mark_component_ids(input_path: str, output_path: Optional[str] = None) -> No
         soup.insert(0, script_tag)
         soup.insert(0, style_tag)
 
-    # Tìm và đánh dấu tất cả element có data-component-id
+    # Find and mark every element with data-component-id
     marked = 0
     for el in soup.find_all(attrs={"data-component-id": True}):
         component_id = el["data-component-id"]
@@ -166,7 +166,7 @@ def mark_component_ids(input_path: str, output_path: Optional[str] = None) -> No
         tag = (el.name or "").lower()
 
         if tag in VOID_ELEMENTS:
-            # Void element không chứa được children → bọc trong <span>
+            # A void element cannot contain children → wrap it in a <span>
             wrapper = soup.new_tag("span")
             wrapper["style"] = "position: relative; display: inline-block;"
             el.insert_before(wrapper)
@@ -174,14 +174,14 @@ def mark_component_ids(input_path: str, output_path: Optional[str] = None) -> No
             wrapper.append(label)
             wrapper.append(el)
         else:
-            # Element thông thường: thêm position relative + chèn label làm con đầu tiên
+            # Regular element: add position relative + insert the label as the first child
             _add_position_relative(el)
             el.insert(0, label)
 
         marked += 1
 
     Path(output_path).write_text(str(soup), encoding="utf-8")
-    print(f"Đã đánh dấu {marked} UI component(s) → {output_path}")
+    print(f"Marked {marked} UI component(s) → {output_path}")
 
 
 if __name__ == "__main__":

@@ -2,13 +2,13 @@
 
 > These are the points **only a human can confirm** — either because they require running the real app, or because they require business context the AI does not have. They are also the places AI often gets wrong, so the dev must check them personally.
 
-**How to use:** which groups go into the report, the maximum number of items and dynamic items: SKILL.md § 5. Domain Review. When there is an item **confirming the impact scope** (`{review_impact_analysis}` = `true`), the dev compares it with the impact scope table the AI analyzed and corrects it if wrong or incomplete.
+**How to use:** always consider groups A and C; consider group B only when the change has a migration, query or schema. Choose items that fit the change and rewrite them to be specific, do not copy them verbatim. Questions from the Code Review part that lack enough evidence also go here. If the report has an impact scope table, add a first item: the dev confirms that the table is correct and complete, and records corrections in Action.
 
 ## Group A — Business correctness & integration
 
 Most business and integration correctness is guaranteed by the feature's test cases. But test cases are usually generated from the spec itself, so they inherit the very gaps in the spec — the last two items are what "tests pass" cannot catch and the dev must judge personally.
 
-- **[DEV-A01]** Integration was tested against a service / test environment / stg - not just mocks. Self-testing passed — cases: happy cases, edge cases.
+- **[DEV-A01]** Tried out against the real service in a test or staging environment, not just mocks, covering both the main path and edge cases.
 - **[DEV-A02]** Where the spec is ambiguous or left open: the code result matches the **real business intent**, not just the literal meaning — and this was communicated to and confirmed with the relevant stakeholders (tester, BrSE, leader...) before doing it.
   - E.g. _Spec says "show recent orders" → AI does "the 10 latest orders", but it actually means "orders in the last 30 days". Both match the wording, only one matches the intent._
 - **[DEV-A03]** Implicit business rules — known by the whole team but not written in the spec — are still handled correctly.
