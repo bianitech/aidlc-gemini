@@ -1,104 +1,108 @@
-# AI-DLC process
+# AI-DLC Process
 
-[← README](../../README.md) | [Document types](documents.md) | [Skill usage guide](usage.md)
+[← README](../../README.md) | [Document Types](documents.md) | [Skill Usage Guide](usage.md)
 
 ## Table of contents
 
-- [1. How we use AI](#1-how-we-use-ai)
-- [2. Roles](#2-roles)
-- [3. Four phases](#3-four-phases)
-- [4. Code quality control: 3 gates](#4-code-quality-control-3-gates)
-- [5. Q&A](#5-qa)
-- [6. Traceability and change management](#6-traceability-and-change-management)
+- [1. How humans and AI work together](#1-how-humans-and-ai-work-together)
+- [2. Project roles](#2-project-roles)
+- [3. The four phases](#3-the-four-phases)
+- [4. Code quality control across 3 gates](#4-code-quality-control-across-3-gates)
+- [5. Handling Q&A](#5-handling-qa)
+- [6. Source links and change management](#6-source-links-and-change-management)
 
-## 1. How we use AI
+## 1. How humans and AI work together
 
-- Whatever AI can do is given to AI: analysis, writing documents, coding, writing tests, preliminary review.
-- People coordinate, following the HITL (Human-in-the-loop) model:
-  - **Before AI works:** give direction through skills, prompts and approved documents. For example, a Detail Design or `scope.md` must exist before coding.
-  - **After AI works:** every output must be approved by a person.
+The core principle is to delegate execution to AI (analysis, drafting docs, coding, writing tests, initial code review), while humans stay in charge of direction and approval (Human-in-the-loop):
+
+- **Before AI acts:** humans set direction through skills, prompts, and approved documents. For example, coding starts only after a Detail Design or `scope.md` is approved.
+- **After AI acts:** every AI output must be reviewed and approved by a human before the next step uses it.
 
 ```mermaid
 flowchart LR
-  N0["Person gives direction"] --> N1["AI executes"] --> N2["Person approves (gate)"] --> N3["Approved output"]
-  N2 -- "Not good enough" --> N1
+  N0["Human sets direction"] --> N1["AI executes"] --> N2["Human approves (gate)"] --> N3["Approved output"]
+  N2 -- "Needs changes" --> N1
 ```
 
-## 2. Roles
+## 2. Project roles
 
-The table below assumes a project with every role filled. In a small project, one person takes several roles and does the work of each.
+In a small project, one person can wear several hats and handle the responsibilities of each role they cover.
 
-| Role | Responsibilities |
+| Role | Main responsibilities |
 | --- | --- |
-| **Customer** | Provides the BRD; confirms the SRD, SRS and UI; answers business questions; performs acceptance |
-| **PM** | Scope, planning, assignment; decides the scope when requirements change; decides on releases |
-| **BrSE / BA** | Bridge to the customer; writes the SRD and SRS; clarifies business questions |
-| **Tech Lead** | Writes the SAD, TDD and playbook; makes technical decisions (ADR); approves BD, API, DB, DD; peer-reviews PRs |
-| **Dev** | Writes BD, API, DB, DD; codes, self-reviews, self-tests, fixes bugs; closes the change |
-| **Designer** | Design system, wireframes and mockups in `docs/interfaces/ui/` |
-| **QA Lead** | Writes the test plan; confirms test cases; reports on testing |
-| **Tester** | Writes test cases, runs tests, checks evidence, does exploratory testing, reports bugs |
+| **Client** | Provides BRD; confirms SRD, SRS, UI; answers business questions; signs off on acceptance |
+| **PM** | Manages scope, schedule, assignments; locks scope on change requests; makes release decisions |
+| **BrSE / BA** | Bridges client and dev team; drafts SRD and SRS; clarifies business questions |
+| **Tech Lead** | Drafts SAD, TDD, playbook; finalizes technical decisions (ADR); approves BD, API, DB, DD; peer-reviews PRs |
+| **Dev** | Drafts BD, API, DB, DD; writes code, self-reviews, tests, fixes bugs; closes changes before merging |
+| **Designer** | Creates design system, wireframes, mockups in `docs/interfaces/ui/` |
+| **QA Lead** | Drafts test plan; approves test cases; compiles test reports |
+| **Tester** | Drafts and executes test cases, verifies test evidence, runs exploratory tests, files bugs |
 
-Peer review is not a separate role: the reviewer is a team member with the same expertise who is not the author.
+Peer review is not a separate role: the reviewer simply shares the same discipline and is not the author.
 
-## 3. Four phases
+## 3. The four phases
 
-Each phase ends with output approved by a person. Each document type is described in [Document types](documents.md).
+Each phase ends only when its outputs have been approved by the owner. To see what each document is for and where to put information without duplicating it, check [Document Types](documents.md).
 
-| Phase | Output | Done by | Skill |
-| --- | --- | --- | --- |
-| **1. Architecture and foundation** | BRD, SRD, SAD, TDD; Data Migration Plan if there is an old system | Customer (BRD), BrSE / BA (SRD), Tech Lead | `foundation` |
-| **2. Specification and design** | Common Spec, SRS, BD, UI, API, DB, Test Plan, Test Case | BrSE / BA, Dev, Designer, Tester | `spec`, `testcase` |
-| **3. Development** | DD, code, automated tests, review report; change closed, PR merged | Dev | `develop`, `review` |
-| **4. Testing and release** | Test results, fixed bugs, Deployment, Runbook, release | Tester, Dev, Tech Lead, PM | `develop`, `testcase`, `foundation` |
+> **About required vs optional:** The "Required outputs" column reflects the standard multi-service workflow. If you skip an upstream doc (for example, writing an SRS without an SRD), the plugin warns you once and still lets you proceed if you confirm.
 
-SDD, RFC and ADR (`decision`) are used in any phase when a decision has to be made.
+| Phase | Required outputs | Optional outputs (create when needed) | Owner | Skill |
+| --- | --- | --- | --- | --- |
+| **1. Architecture & foundation** | SRD, TDD (per service) | BRD (if provided by client), SAD (required for multi-service systems), Playbook, Data Migration Plan (when replacing a legacy system) | Client (BRD), BrSE / BA (SRD), Tech Lead | `foundation` |
+| **2. Specification & design** | SRS, Test Cases | Common Spec, Brief, UI/UX Design, BD (skip for simple features), API contract (when APIs exist), DB design (when adding/changing tables), Test Plan | BrSE / BA, Dev, Designer, Tester | `spec`, `testcase` |
+| **3. Development** | Change record (`scope.md`), code, automated tests, Review report; closed change and merged PR | DD (only for complex new features), `tasks.md` and `qa.md` (only for large changes) | Dev | `develop`, `review` |
+| **4. Testing & release** | Test results, fixed bugs, release | Test Suites (integration, contract, E2E, performance), Deployment, Runbook | Tester, Dev, Tech Lead, PM | `develop`, `testcase`, `foundation` |
 
-**Phase 2: specification**
+Technical decision docs (`decision`) are **optional** and can be used in any phase: use SDD and RFC when comparing options or collecting cross-team feedback; write an ADR when locking in a hard-to-reverse decision or one that spans multiple services.
 
-```mermaid
-flowchart LR
-  N0["Approved SRD, SAD"] --> N1["AI: write SRS"] --> N2["Self-review, peer review"] --> N3["Approve SRS"]
-  N3 --> N4["AI: write BD, API, DB"] --> N5["Tech Lead approves"]
-  N3 --> N6["AI: write test cases"] --> N7["QA Lead confirms"]
-```
-
-**Phase 3: development**
+**Phase 2 workflow (Specification & design):**
 
 ```mermaid
 flowchart LR
-  N0["Approved specification"] --> N1["AI: scope, DD"] --> N2["Tech Lead approves"] --> N3["AI: tasks"] --> N4["Dev approves"]
-  N4 --> N5["AI: code, test"] --> N6["Review: 3 gates"] --> N7["Close the change"] --> N8["Merge"]
+  N0["Approved SRD, SAD"] --> N1["AI: draft SRS"] --> N2["Self & peer review"] --> N3["Approve SRS"]
+  N3 --> N4["AI: draft BD, API, DB (optional)"] --> N5["Tech Lead approves"]
+  N3 --> N6["AI: draft Test Cases"] --> N7["QA Lead approves"]
 ```
 
-**Phase 4: testing and release.** Run tests → the tester checks the evidence → the QA Lead confirms → devs fix bugs with `develop` → test report → the PM releases → customer acceptance. Do not rely entirely on automated tests: testers still run the important cases manually and do exploratory testing.
+**Phase 3 workflow (Development):**
 
-## 4. Code quality control: 3 gates
+```mermaid
+flowchart LR
+  N0["Approved specs"] --> N1["AI: scope.md + DD (optional)"] --> N2["Tech Lead approves"] --> N3["AI: tasks.md (large change)"] --> N4["Dev approves"]
+  N4 --> N5["AI: code, tests"] --> N6["Review: 3 gates"] --> N7["Close change"] --> N8["Merge"]
+```
 
-Code written by AI must pass 3 gates before merging, and each gate catches a different kind of problem.
+*(For trivial edits like a copy tweak or single config line, Phase 3 skips opening a change record — see the change size table in [Skill Usage Guide, section 5](usage.md).)*
 
-| Gate | Done by | Focuses on |
+**Phase 4 (Testing & release):** Testers run tests and verify evidence → QA Lead signs off → Devs fix bugs with `develop` → compile test report → PM approves release → client accepts. Do not rely solely on automated tests; testers should still run critical scenarios manually and do exploratory testing.
+
+## 4. Code quality control across 3 gates
+
+Before merging, AI-written code passes through 3 review gates, each designed to catch a different class of defects:
+
+| Gate | Owner | Focus |
 | --- | --- | --- |
-| 1. AI review | `review` in a new session | Logic, security and performance issues; code matches the SRS, API contract and DB design |
-| 2. Dev self-review | Dev | The Domain Review part of the report: real integration, implicit business rules, impact on other teams |
-| 3. Peer review | Tech Lead or another dev | The Architecture Review part of the report: system-level risks |
+| 1. AI review | `review` (in a fresh session) | Logic, security, and performance bugs; verifying code against SRS, API contracts, and DB design |
+| 2. Dev self-review | Dev | The report's Domain Review section: real-world integrations, undocumented domain rules, and impact on other teams |
+| 3. Peer review | Tech Lead or another dev | The report's Architecture Review section: system-wide risks |
 
-`review` does not fix code itself. Fix the issues in the report with `develop`, then review again.
+`review` only reports findings and never edits code. Fix issues with `develop`, then run `review` again.
 
-## 5. Q&A
+## 5. Handling Q&A
 
-Resolve questions at the lowest level possible: look it up in the documents → ask another team member → ask the Tech Lead or QA Lead. For business questions, ask the BrSE / BA, who asks the customer when needed.
+Resolve questions at the lowest level first before escalating: check the docs, ask a teammate, then ask the Tech Lead or QA Lead. Route business questions to the BrSE / BA, who checks with the client when needed.
 
-Questions and answers are stored next to the related content so that Gemini can reuse them:
+Store every question and answer right next to the relevant document so both the team and Gemini can reuse them:
 
-- Questions about a document: the **Open Questions** section (`OQ-NN`) of that document.
-- Questions that come up during a large change: `changes/active/{change}/qa.md`.
+- Questions about a specific document go in that document's **Open Questions** (`OQ-NN`) section.
+- Questions raised during a large change go in `changes/active/{change}/qa.md`.
 
-When you have the answer, tell Gemini, e.g. `OQ-03 of the leave-approval SRS: the customer decided on 30 days`.
+Once you have an answer, tell Gemini so it can update the doc, e.g.: `OQ-03 of SRS leave-approval: client confirmed 30 days`.
 
-## 6. Traceability and change management
+## 6. Source links and change management
 
-Every document has frontmatter:
+Every document starts with YAML frontmatter tracking its status and upstream sources:
 
 ```yaml
 ---
@@ -114,26 +118,26 @@ reviewed-at:
 ---
 ```
 
-- **`traces`** records the sources of the document, forming the chain BRD → SRD → SRS → BD → DD → code. A script checks that the sources exist.
-- **`status`** tells whether the document can be used yet:
+- **`traces`** links back to upstream documents, forming the chain BRD → SRD → SRS → BD → DD → code. The validation script reports an error if any ID in `traces` does not exist.
+- **`status`** shows whether downstream steps may rely on the document:
 
 | `status` | Meaning |
 | --- | --- |
-| `draft` | Being written or just edited; not to be used as input for the next step yet |
-| `approved` | Confirmed by the approver |
-| `implemented` | Already coded; used only for `features/`, `interfaces/`, `changes/` |
+| `draft` | Being drafted or recently edited; do not use as input for downstream steps |
+| `approved` | Reviewed and confirmed by the approver |
+| `implemented` | Code is complete (used only in `features/`, `interfaces/`, and `changes/`) |
 
-Documents in `decisions/` use `Proposed`, `Accepted`, `Superseded`, `Deprecated`.
+Decision docs in `decisions/` use their own statuses: `Proposed`, `Accepted`, `Superseded`, and `Deprecated`.
 
-- Every document change is recorded as one line in `docs/CHANGELOG.md`.
+- Every document update adds a one-line entry to `docs/CHANGELOG.md`.
 
-**When requirements change:**
+**Handling changes:**
 
-| Situation | Action |
+| Situation | What to do |
 | --- | --- |
-| The feature has not been coded yet | Edit the SRS with `spec`, then update the BD and test cases to match |
-| The feature is already running | Open a CR with `develop`. SRS, API and DB change only when the change is closed, because documents must match the running code |
-| The code differs from the documents | Gemini stops, presents the evidence on both sides and asks which side is right |
-| A technical decision changes | Write a new ADR to replace it with `decision` |
+| Feature is not coded yet | Edit the SRS directly with `spec`, then update BD and test cases to match |
+| Feature is already live | Open a CR with `develop`. Leave live SRS, API, and DB docs untouched until you close the change, so docs always match running code |
+| Code and docs disagree | Gemini stops, shows evidence from both sides, and asks which one is right |
+| Changing a past technical decision | Write a superseding ADR with `decision` |
 
-The PM decides the scope after the Tech Lead assesses the impact. Close the change before merging so that documents and code reach the main branch together.
+When requirements change, the Tech Lead assesses impact and the PM locks scope. Always close the change before merging your PR so updated docs and code land on the main branch together.

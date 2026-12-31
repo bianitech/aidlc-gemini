@@ -37,27 +37,25 @@ A project with only one service can still use the plugin: `docs/services/` then 
 
 ### Choosing `aidlc` or `aidlc-lite`
 
-The AI-DLC process comes as two plugins, for two project sizes. Both write documents, wait for your approval, and only then code.
+Both `aidlc` and `aidlc-lite` are concrete **agentic coding** workflows built on the same loop: Gemini drafts a document, stops for your approval, and only then writes code.
 
-- **`aidlc` (this plugin)** is the full version, for systems with several services and teams. Each feature goes from a customer-facing specification (SRS), to an overall design (BD), a detailed design per service, then code, test cases and review. The plugin also manages system-wide documents such as architecture, coding conventions and technical decisions.
-- **`aidlc-lite`** is the lightweight version, for a single project. You describe the project once in a few files called steering (domain, stack, code structure). After that each feature needs only three files: `requirements.md` (what to do), `design.md` (how to do it), `tasks.md` (the steps), then code, test cases and review. A bug or a small change needs only one file.
+- **`aidlc` (this plugin)** is the current version, suited for anything from multi-service, multi-team systems to single projects. For large projects or client-facing deliverables, use the full workflow (SRS, BD, per-service DD, architecture, technical decisions). For a single project, small team, or solo work, skip the optional docs to stay lightweight — and you can still scale up later on the same structure.
+- **[`aidlc-lite`](https://github.com/bianitech/aidlc-lite-gemini)** is the **legacy** version of `aidlc`, aimed at single projects, small teams, or solo developers, with the advantage of being **simpler to set up and use than `aidlc`**. You describe the project once in a few steering files (domain, stack, code structure), each feature uses three files (`requirements.md`, `design.md`, `tasks.md`), and bugs or small changes use a single file.
 
-Detailed comparison:
-
-| | `aidlc` | `aidlc-lite` |
+| Criterion | `aidlc` (current) | `aidlc-lite` (legacy) |
 | --- | --- | --- |
-| Best for | Systems with several services and teams; projects that must hand over documents to a customer | A single project, a small team or one person |
-| Foundation documents | SRD, SAD; TDD and playbook for each service | Steering: `product.md`, `tech.md`, `structure.md` |
-| Feature documents | SRS, BD, API contract, DB design, Detail Design per service | `requirements.md`, `design.md`, `tasks.md` |
-| Requirement changes, bug fixes | A separate change record; closing the change updates SRS, API, DB | One `cr_*.md` or `fixbug_*.md` file in the feature directory |
-| Testing | Test cases, cross-feature test suites, test plan | Test cases |
-| Technical decisions | SDD, RFC, ADR | None |
+| Best for | Any project size: full workflow for multi-service/multi-team systems, or skip optional docs for single projects, small teams, or solo work | Single projects, small teams, or solo developers who want the simplest setup and usage |
+| Foundation documents | SRD, per-service TDD (SAD and playbook optional) | Steering: `product.md`, `tech.md`, `structure.md` |
+| Feature documents | SRS required; BD, API contract, DB design, and per-service Detail Design optional | `requirements.md`, `design.md`, `tasks.md` |
+| Requirement changes, bug fixes | Separate change record; SRS, API, and DB docs are updated when closing the change | One `cr_*.md` or `fixbug_*.md` file in the feature directory |
+| Testing | Test cases (required); cross-feature test suites and test plan (optional) | Test cases |
+| Technical decisions | SDD, RFC, ADR (optional) | None |
 | File export | Word (SRS, BD), Excel (test cases) | Excel (test cases) |
 | Number of skills | 7 | 4 |
-| Trade-off | More documents and more approvals | No SRS / BD, no per-service documentation |
+| Trade-off | More folders and concepts (change records, document statuses) | Legacy version; simpler to set up and use, but no SRS / BD and no per-service docs |
 
-- The customer needs SRS / BD, or a feature often touches two or more services: choose `aidlc`.
-- Otherwise, or if unsure: start with `aidlc-lite`.
+- **Starting a new project:** choose `aidlc`. For a single project, small team, or solo work, just skip the optional docs.
+- **Single project where you want the simplest possible setup, or already using the old layout:** you can choose [`aidlc-lite`](https://github.com/bianitech/aidlc-lite-gemini).
 
 Enable only **one** of the two plugins per project: with both enabled, hooks run twice and the skills overlap. The two plugins use different `docs/` structures and do not convert between them, so choose at the start of the project. `aidlc-lite` lives in its own repo: [aidlc-lite-gemini](https://github.com/bianitech/aidlc-lite-gemini).
 
@@ -79,11 +77,11 @@ Speak naturally ("write the SRS for the login screen", "review the code I just c
 
 ### Detailed documentation
 
-| Document | Read when |
+| Document | Why read it |
 | --- | --- |
-| [AI-DLC process](docs/en/process.md) | You need to know the roles, the 4 phases, the approval gates and how to handle requirement changes |
-| [Document types](docs/en/documents.md) | You need to know what SRD, SAD, SRS, BD, DD, ADR... are, who writes them, what they contain and where they live |
-| [Skill usage guide](docs/en/usage.md) | You need sample commands and how to work with each skill |
+| [AI-DLC process](docs/en/process.md) | Learn how roles divide work, how AI output gets approved, and how to handle mid-flight requirement changes |
+| [Document types](docs/en/documents.md) | Decide which documents your project actually needs, and know where each piece of information belongs so you avoid duplicates |
+| [Skill usage guide](docs/en/usage.md) | See how to invoke each skill day to day, with example prompts and practical guardrails |
 
 ---
 
@@ -245,7 +243,7 @@ project-root/
 ```
 
 - Only files with real content are created; not every directory is needed.
-- Document status: `draft` → `approved` → `implemented`. See [Process, section 6](docs/en/process.md#6-traceability-and-change-management) for the meanings.
+- Document status: `draft` → `approved` → `implemented`. See [Process, section 6](docs/en/process.md#6-source-links-and-change-management) for the meanings.
 - Full conventions for frontmatter and IDs: [docs-conventions.md](shared/docs-conventions.md).
 
 ---
