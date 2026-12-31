@@ -9,7 +9,7 @@
 - [3. The four phases](#3-the-four-phases)
 - [4. Code quality control across 3 gates](#4-code-quality-control-across-3-gates)
 - [5. Handling Q&A](#5-handling-qa)
-- [6. Source links and change management](#6-source-links-and-change-management)
+- [6. Traceability and change management](#6-traceability-and-change-management)
 
 ## 1. How humans and AI work together
 
@@ -100,7 +100,7 @@ Store every question and answer right next to the relevant document so both the 
 
 Once you have an answer, tell Gemini so it can update the doc, e.g.: `OQ-03 of SRS leave-approval: client confirmed 30 days`.
 
-## 6. Source links and change management
+## 6. Traceability and change management
 
 Every document starts with YAML frontmatter tracking its status and upstream sources:
 

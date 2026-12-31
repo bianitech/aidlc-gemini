@@ -9,7 +9,7 @@ Use this page to decide which documents your project needs, what each type is fo
 - [1. Overview](#1-overview)
   - [1.1. Quick reference](#11-quick-reference)
   - [1.2. How documents relate](#12-how-documents-relate)
-  - [1.3. Current docs vs change records](#13-current-docs-vs-change-records)
+  - [1.3. Living docs vs change records](#13-living-docs-vs-change-records)
   - [1.4. Where each piece of information goes](#14-where-each-piece-of-information-goes)
 - [2. Architecture and foundation](#2-architecture-and-foundation): [BRD](#21-brd-business-requirements-document), [SRD](#22-srd-system-requirements-definition), [SAD](#23-sad-software-architecture-document), [TDD](#24-tdd-technical-design-document), [Playbook](#25-playbook), [Data Migration Plan](#26-data-migration-plan)
 - [3. Feature specs and design](#3-feature-specs-and-design): [Common Spec](#31-common-spec), [Brief](#32-brief), [SRS](#33-srs-software-requirements-specification), [BD](#34-bd-basic-design), [UI/UX Design](#35-uiux-design), [API contract](#36-api-contract), [DB design](#37-db-design), [Test Plan](#38-test-plan), [Test Case](#39-test-case), [Test Suite](#310-test-suite)
@@ -73,17 +73,17 @@ flowchart LR
   DD --> Code
 ```
 
-- **Link back to upstream sources:** downstream docs record upstream IDs in `traces` and reference them instead of copying content.
+- **Trace back to upstream sources:** downstream docs record upstream IDs in `traces` and reference them instead of copying content.
 - **Separate "what" from "how":** BRD, SRD, and SRS define what the system must do. SAD, TDD, BD, and DD define the technical solution.
 - **Lock interfaces before coding:** once API contracts and DB design are approved, teams can write DD and code in parallel without blocking each other.
 
-### 1.3. Current docs vs change records
+### 1.3. Living docs vs change records
 
 `docs/` is split into three groups by lifecycle. AI-specific config lives separately in `.aidlc/` so you can hand `docs/` directly to a client.
 
 | Group | Folders | Lifecycle |
 | --- | --- | --- |
-| Current docs | `system/`, `interfaces/`, `services/`, `features/`, `testing/`, `operations/` | Always reflects the live system; updated in place when the system changes |
+| Living docs | `system/`, `interfaces/`, `services/`, `features/`, `testing/`, `operations/` | Always reflects the live system; updated in place when the system changes |
 | Technical decisions | `decisions/` | Kept permanently; new decisions supersede old ones rather than overwriting them |
 | Change records | `changes/` | Active during implementation, archived when closed; can be excluded from client handoffs |
 
@@ -135,7 +135,7 @@ Turns the BRD into a structured requirement set with IDs, giving SAD, SRS, and T
 | `function-list.md` | Feature list `SRD-FN-NNN`: actor, priority, source, and corresponding feature folder |
 | `actors-permissions.md` | Actors `SRD-ACT-NNN` and permission matrix |
 | `domain-model.md` | Core entities, state lifecycles, and shared business rules `GBR-NNN` |
-| `external-systems.md` | External systems `SRD-EXT-NNN`: role, data exchange direction, and owning team |
+| `external-systems.md` | External systems `SRD-EXT-NNN`: role, data flow direction, and owning team |
 | `nfr.md` | Non-functional requirements `SRD-NFR-NNN` with concrete metrics and test conditions |
 
 - **Does not belong in SRD:** screen flows, field validations, or messages for a single feature (SRS); technology choices or service boundaries (SAD).
@@ -344,7 +344,7 @@ Manual test scenarios verifying that a feature behaves as specified in the SRS.
 - **When to write:** right after the SRS is approved — no need to wait for code.
 - **Author / readers:** tester runs the skill; QA Lead approves.
 - **Input:** SRS. Gemini does not derive expected results from code, since code itself may have bugs.
-- **Contents:** requirement summary, test coverage approach, out-of-scope notes, shared test data, and prioritized test cases linked to requirement IDs. Cases are grouped into: Navigation, Permission, UI, State / Flow, Logic, Performance, Security, Impact.
+- **Contents:** requirement summary, coverage strategy, out-of-scope notes, shared test data, and prioritized test cases linked to requirement IDs. Cases are grouped into: Navigation, Permission, UI, State / Flow, Logic, Performance, Security, Impact.
 - **Does not belong in Test Case:** unit or automated tests in code (`develop`); multi-feature flows (Test Suite).
 - **Note:** ambiguous SRS points go into Open Questions with no test cases yet. Once answered, ask Gemini to update the test cases.
 

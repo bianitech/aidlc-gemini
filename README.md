@@ -248,7 +248,7 @@ project-root/
 
 - **You do not need every folder above.** In the standard workflow, **required** docs are: `docs/README.md`, `srd/` (or at least per-service `tdd/` for existing codebases), `srs.md`, `testcases/`, `changes/active/{change}/scope.md`, and a review report before merging. Everything else (`brd/`, `sad/`, `playbook/`, `common-spec/`, `brief.md`, `bd.md`, `dd/`, `testing/`, `operations/`, `decisions/`, etc.) is **optional** — create it only when the project or feature needs it.
 - To see where each piece of information belongs and the exact conditions for creating each document type, check [Document Types](docs/en/documents.md).
-- Documents move through `draft` → `approved` → `implemented`. To see when a doc can be used as input and how updates work when requirements change, read [AI-DLC Process, section 6](docs/en/process.md#6-source-links-and-change-management).
+- Documents move through `draft` → `approved` → `implemented`. To see when a doc can be used as input and how updates work when requirements change, read [AI-DLC Process, section 6](docs/en/process.md#6-traceability-and-change-management).
 - If you edit frontmatter or assign IDs by hand and need them to pass validation scripts, check [docs-conventions.md](shared/docs-conventions.md).
 
 ---

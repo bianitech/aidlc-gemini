@@ -1,7 +1,7 @@
 {
   "name": "aidlc",
   "displayName": "AI-DLC",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "AI Development Lifecycle: foundation (SRD, SAD, TDD, playbook, runbook), spec (SRS/BD, API, DB), develop (change, DD, code), testcase (test case, test plan), review, decision (SDD, RFC, ADR) and retro (auto-updates perspectives from output mistakes).",
   "author": "TuyenNV",
   "repository": "https://github.com/bianitech/aidlc-gemini",
