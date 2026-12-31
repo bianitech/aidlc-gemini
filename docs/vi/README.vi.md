@@ -1,14 +1,14 @@
-# aidlc — AI Development Lifecycle cho Gemini (Antigravity)
+# aidlc — Quy trình phát triển phần mềm cùng AI cho Gemini (Antigravity)
 
 [English](../../README.md) | Tiếng Việt
 
 ## Mục lục
 
 - [Giới thiệu](#giới-thiệu)
-  - [Bài toán](#bài-toán)
+  - [Plugin này giải quyết vấn đề gì](#plugin-này-giải-quyết-vấn-đề-gì)
   - [Chọn aidlc hay aidlc-lite](#chọn-aidlc-hay-aidlc-lite)
   - [Các skill](#các-skill)
-  - [Tài liệu chi tiết](#tài-liệu-chi-tiết)
+  - [Đọc thêm tài liệu nào](#đọc-thêm-tài-liệu-nào)
 - [1. Cài đặt](#1-cài-đặt)
   - [1.1. Yêu cầu](#11-yêu-cầu)
   - [1.2. Cài plugin](#12-cài-plugin)
@@ -22,18 +22,20 @@
 
 ## Giới thiệu
 
-Plugin `aidlc` giúp Gemini (Antigravity) làm việc theo quy trình có tài liệu: tài liệu nền → đặc tả → test case → code → review.
+`aidlc` là một quy trình triển khai cụ thể của **agentic coding** cho Gemini (Antigravity): thay vì để AI tự code theo prompt rời rạc, team làm việc qua một vòng đời có tài liệu rõ ràng — từ tài liệu nền, đặc tả tính năng, test case, cho tới code và review.
 
-### Bài toán
+### Plugin này giải quyết vấn đề gì
 
-Một hệ thống thường gồm nhiều service do nhiều team phụ trách. VD: hệ thống bán hàng có API, dashboard quản trị, trang bán hàng và app mobile. Một tính năng như đặt hàng chạm tới nhiều service cùng lúc, nên mỗi team dễ hiểu yêu cầu một kiểu, tài liệu rời rạc và cũ dần so với code. Plugin xử lý bằng cách:
+Một hệ thống thực tế thường có nhiều service do nhiều team cùng làm — chẳng hạn một hệ thống bán hàng gồm backend API, trang quản trị, web bán hàng và app mobile. Một tính năng như đặt hàng sẽ liên quan tới nhiều service cùng lúc. Nếu không có cách quản lý thống nhất, mỗi team rất dễ hiểu yêu cầu theo một kiểu, còn tài liệu thì phân tán và nhanh chóng bị lệch so với code đang chạy.
 
-- Mỗi tính năng có **một** thư mục, SRS, BD và test case dùng chung cho mọi team. Detail Design tách theo từng service nhưng vẫn truy vết về cùng SRS.
-- Mỗi service có tài liệu kỹ thuật riêng (TDD, playbook). Gemini đọc trước khi sửa code nên code theo đúng quy ước của service đó.
-- Tài liệu luôn mô tả hệ thống **đang chạy**. Mỗi đợt thay đổi có hồ sơ riêng, code xong mới cập nhật lại tài liệu.
-- Nội dung có ID và dẫn tới nhau. Script phát hiện tham chiếu gãy và yêu cầu chưa có test case.
+`aidlc` giải quyết chuyện này bằng 4 nguyên tắc:
 
-Dự án chỉ có một service vẫn dùng được: khi đó `docs/services/` chỉ có một thư mục.
+- **Một nguồn yêu cầu chung cho mọi team:** mỗi tính năng có một thư mục riêng chứa SRS, BD và test case dùng chung. Phần thiết kế chi tiết (Detail Design) mới tách theo từng service, nhưng vẫn gắn ngược về đúng SRS đó.
+- **Mỗi service có quy ước kỹ thuật riêng:** TDD và playbook đặt theo từng service. Trước khi sửa code, Gemini phải đọc tài liệu của service tương ứng để code đúng với cấu trúc và quy ước đang có.
+- **Tài liệu luôn khớp với hệ thống đang chạy:** mọi thay đổi mới được gom vào một hồ sơ change riêng. Khi code và review xong mới cập nhật ngược lại vào tài liệu chính.
+- **Tự động kiểm tra độ khớp giữa các tài liệu:** các mục yêu cầu đều có mã ID để liên kết với nhau. Script đi kèm sẽ báo nếu có liên kết bị hỏng hoặc có yêu cầu chưa có test case.
+
+Với dự án đơn, team nhỏ hoặc làm một mình, bạn chỉ cần bỏ qua các tài liệu tùy chọn (như SAD, BD, DD, Playbook, Test Plan...) và dùng các tài liệu cốt lõi; khi đó thư mục `docs/services/` chỉ có một thư mục con.
 
 ### Chọn `aidlc` hay `aidlc-lite`
 
@@ -54,28 +56,30 @@ Cả `aidlc` và `aidlc-lite` đều là quy trình triển khai cụ thể củ
 | Số skill | 7 | 4 |
 | Đánh đổi | Cấu trúc nhiều mục hơn, cần hiểu quy trình change và trạng thái tài liệu | Là bản legacy; triển khai và sử dụng đơn giản hơn nhưng không có SRS / BD, không tách tài liệu theo từng service |
 
+Cách chọn nhanh:
+
 - **Bắt đầu dự án mới:** chọn `aidlc`. Nếu là dự án đơn, team nhỏ hoặc làm một mình, chỉ cần bỏ qua các tài liệu tùy chọn.
 - **Dự án đơn muốn triển khai và sử dụng thật đơn giản, hoặc đã quen cấu trúc cũ:** có thể chọn [`aidlc-lite`](https://github.com/bianitech/aidlc-lite-gemini).
 
-Mỗi dự án chỉ nên bật **một** trong hai plugin: bật cả hai thì hook chạy hai lần và skill trùng chức năng. Hai plugin dùng cấu trúc `docs/` khác nhau và không tự chuyển đổi. `aidlc-lite` nằm ở repo riêng: [aidlc-lite-gemini](https://github.com/bianitech/aidlc-lite-gemini).
+Mỗi dự án chỉ nên bật **một** trong hai plugin. Nếu bật cả hai, hook sẽ chạy trùng và các skill bị chồng chéo. Hai plugin cũng dùng cấu trúc `docs/` khác nhau và không tự chuyển đổi qua lại. `aidlc-lite` nằm ở repo riêng: [aidlc-lite-gemini](https://github.com/bianitech/aidlc-lite-gemini).
 
-> Dự án đang dùng cấu trúc của bản `aidlc` 0.x (`docs/specs`, `docs/steerings`): plugin không tự chuyển đổi. Skill `foundation` đọc được steering cũ làm input để viết tài liệu nền mới, còn spec cũ phải viết lại khi cần.
+> Dự án đang dùng cấu trúc của bản `aidlc` 0.x (`docs/specs`, `docs/steerings`): plugin không tự chuyển đổi sang cấu trúc mới. Bạn có thể dùng skill `foundation` để đọc steering cũ làm đầu vào khi tạo tài liệu nền mới; còn các file spec cũ sẽ cần viết lại khi đụng tới.
 
 ### Các skill
 
 | Skill | Dùng khi |
 | --- | --- |
-| `foundation` | Tạo tài liệu nền: SRD, SAD, TDD, playbook, data migration, deployment, runbook |
-| `spec` | Viết SRS, BD, API contract, thiết kế DB cho tính năng; xuất SRS / BD sang DOCX |
-| `develop` | Triển khai tính năng, CR, sửa bug, refactor; viết Detail Design; đóng change |
+| `foundation` | Tạo và cập nhật tài liệu nền: SRD, SAD, TDD, playbook, data migration, deployment, runbook |
+| `spec` | Viết SRS, BD, API contract, thiết kế DB cho tính năng mới; xuất SRS / BD sang Word |
+| `develop` | Triển khai tính năng, xử lý CR, sửa bug, refactor; viết Detail Design; đóng change |
 | `testcase` | Viết test case, test plan cho tester; xuất Excel |
-| `review` | Review code, đối chiếu với SRS, API contract, thiết kế DB |
-| `decision` | So sánh phương án (SDD), lấy ý kiến các team (RFC), lưu quyết định (ADR) |
-| `retro` | Đưa bài học từ những lần bạn sửa output vào quan điểm của dự án |
+| `review` | Review code và đối chiếu với SRS, API contract, thiết kế DB |
+| `decision` | So sánh phương án (SDD), lấy ý kiến các team (RFC), lưu quyết định kỹ thuật (ADR) |
+| `retro` | Tổng hợp những lần bạn sửa output của AI để rút kinh nghiệm cho dự án |
 
-Nói tự nhiên ("viết SRS cho màn hình đăng nhập", "review code vừa sửa") thì Gemini tự chọn skill. Nêu tên skill khi Gemini chọn sai, VD "dùng skill `spec` của plugin `aidlc`".
+Bạn không bắt buộc phải nêu đúng tên skill. Cứ nói tự nhiên như "viết SRS cho màn hình đăng nhập" hay "review code vừa sửa", Gemini sẽ tự chọn skill phù hợp. Chỉ cần nêu thẳng tên skill khi thấy Gemini chọn nhầm, ví dụ "dùng skill `spec` của plugin `aidlc`".
 
-### Tài liệu chi tiết
+### Đọc thêm tài liệu nào
 
 | Tài liệu | Đọc để làm gì |
 | --- | --- |
@@ -91,12 +95,12 @@ Thực hiện lần lượt: kiểm tra yêu cầu (1.1) → cài plugin (1.2) �
 
 ### 1.1. Yêu cầu
 
-- Google Antigravity (Gemini)
-- Node.js (chạy hook của plugin trong `hooks/aidlc-hooks.js`)
-- Python 3: chạy script kiểm tra tài liệu. Chỉ cài thêm package khi cần các việc sau:
-  - DOCX (SRS / BD): `pip install python-docx`
-  - Excel (testcase): `pip install openpyxl`
-  - Đánh dấu wireframe HTML: `pip install beautifulsoup4`
+- Google Antigravity (Gemini).
+- Node.js để chạy các hook của plugin trong `hooks/aidlc-hooks.js`.
+- Python 3 để chạy script kiểm tra tài liệu. Chỉ cần cài thêm thư viện Python khi bạn dùng các tính năng tương ứng:
+  - Xuất SRS / BD sang Word (DOCX): `pip install python-docx`
+  - Xuất test case sang Excel: `pip install openpyxl`
+  - Đánh dấu thành phần trên wireframe HTML: `pip install beautifulsoup4`
 
 ### 1.2. Cài plugin
 
@@ -164,17 +168,17 @@ Mọi rule trong `rules/` đều tự động áp dụng khi plugin đang bật.
 
 ## 2. Bắt đầu nhanh
 
-**Bước 1. Đặt yêu cầu của khách hàng** (HLR, BRD), nếu có, vào `docs/system/brd/`.
+**Bước 1. Đặt tài liệu yêu cầu của khách hàng** (HLR, BRD), nếu có, vào thư mục `docs/system/brd/`.
 
-**Bước 2. Tạo tài liệu nền**, một lần cho mỗi dự án:
+**Bước 2. Tạo tài liệu nền** (chỉ cần làm một lần khi bắt đầu dự án):
 
 ```text
 Dùng skill foundation: khởi tạo docs cho dự án này
 ```
 
-Gemini đề xuất danh sách tài liệu, soạn từng cái và chờ bạn duyệt. Dự án đã có code thì nên có ít nhất TDD của từng service. Chưa có tài liệu nền vẫn làm tính năng được: Gemini theo quy ước đang có trong code.
+Gemini sẽ đề xuất danh sách tài liệu nền, soạn từng phần và dừng chờ bạn duyệt. Với dự án đã có sẵn code, tối thiểu nên tạo TDD cho từng service. Nếu chưa kịp tạo tài liệu nền, bạn vẫn có thể làm tính năng ngay — khi đó Gemini sẽ đọc và làm theo quy ước đang có trong code.
 
-**Bước 3. Làm một tính năng:**
+**Bước 3. Triển khai một tính năng theo quy trình:**
 
 ```text
 Dùng skill spec: viết SRS cho chức năng duyệt đơn, wireframe ở docs/interfaces/ui/
@@ -185,119 +189,122 @@ Dùng skill review: review change này
 Dùng skill develop: đóng change
 ```
 
-Gemini dừng chờ bạn duyệt sau mỗi tài liệu và trước khi code. Chạy review ở phiên mới, đóng change trước khi merge.
+Gemini sẽ tự dừng để bạn duyệt sau mỗi tài liệu và trước khi bắt đầu sửa code. Nên mở một phiên mới khi chạy review, và nhớ đóng change trước khi merge PR.
 
-**Sửa bug, đổi yêu cầu** thì nói thẳng:
+**Khi cần sửa bug hoặc đổi yêu cầu**, cứ nói thẳng với Gemini:
 
 ```text
 fix bug: duyệt đơn hai lần thì trừ phép hai lần
 ```
 
-Chi tiết từng skill: [Hướng dẫn sử dụng skill](usage.md).
+Để biết cách gọi từng skill cho đúng tình huống và tránh làm sót bước, xem [Hướng dẫn sử dụng skill](usage.md).
 
 ---
 
 ## 3. Cấu trúc tài liệu
 
-Tên trong ngoặc là skill tạo ra tài liệu. `[chỉ đọc]` là tài liệu do người cung cấp, plugin không sửa. Nội dung từng loại: [Các loại tài liệu](documents.md).
+Tên trong ngoặc ở sơ đồ bên dưới cho biết skill nào tạo ra tài liệu đó. Nhãn `[chỉ đọc]` là tài liệu do người đưa vào, plugin chỉ đọc chứ không tự sửa.
 
 ```text
 project-root/
 ├── docs/
-│   ├── README.md                       # điểm vào: danh sách service, bản đồ tài liệu   (foundation)
+│   ├── README.md                       # trang tổng quan: danh sách service, mục lục tài liệu (foundation)
 │   ├── CHANGELOG.md                    # nhật ký thay đổi tài liệu
-│   ├── system/                         # toàn hệ thống
+│   ├── system/                         # tài liệu chung của toàn hệ thống
 │   │   ├── brd/                        # [chỉ đọc] HLR, BRD của khách hàng
-│   │   ├── srd/                        # yêu cầu: function list, phân quyền, NFR        (foundation)
-│   │   ├── sad/                        # kiến trúc                                      (foundation)
-│   │   ├── data-migration/             # chuyển dữ liệu từ hệ thống cũ                  (foundation)
-│   │   └── common-spec/                # screenflow, thông báo, mã lỗi, validate        (spec)
-│   ├── interfaces/                     # điểm giao tiếp giữa các phần
+│   │   ├── srd/                        # yêu cầu hệ thống: chức năng, phân quyền, NFR   (foundation)
+│   │   ├── sad/                        # kiến trúc tổng thể                             (foundation)
+│   │   ├── data-migration/             # kế hoạch chuyển dữ liệu từ hệ thống cũ         (foundation)
+│   │   └── common-spec/                # quy ước dùng chung: màn hình, thông báo, lỗi   (spec)
+│   ├── interfaces/                     # điểm giao tiếp giữa các thành phần
 │   │   ├── ui/                         # [chỉ đọc] mockup, prototype
 │   │   ├── contracts/api/{service}/    # index.md, mỗi API một file                     (spec)
 │   │   └── databases/{database}/       # erd.md, tables/                                (spec)
 │   ├── services/{service}/             # một đơn vị triển khai: backend, web, mobile
-│   │   ├── README.md                   # khi nào đọc file nào                           (foundation)
+│   │   ├── README.md                   # hướng dẫn khi nào cần đọc file nào             (foundation)
 │   │   ├── tdd/                        # stack, cấu trúc code, coding convention        (foundation)
-│   │   ├── playbook/                   # lệnh, code mẫu, Definition of Done             (foundation)
-│   │   └── runbook.md                  # vận hành riêng service                         (foundation)
+│   │   ├── playbook/                   # lệnh chạy, code mẫu, Definition of Done        (foundation)
+│   │   └── runbook.md                  # hướng dẫn vận hành riêng service               (foundation)
 │   ├── features/{feature}/             # một tính năng, dùng chung cho mọi team
-│   │   ├── brief.md                    # [chỉ đọc] ý hiểu của dev về yêu cầu, tùy chọn
-│   │   ├── srs.md                      # hành vi nhìn từ người dùng                     (spec)
-│   │   ├── bd.md                       # giải pháp tổng quan                            (spec)
-│   │   ├── assets/                     # wireframe của SRS                              (spec)
-│   │   ├── dd/{service}.md             # thiết kế chi tiết theo service                 (develop)
-│   │   └── testcases/                  # test case, file Excel xuất ra                  (testcase)
+│   │   ├── brief.md                    # [chỉ đọc] ghi chú nhanh của dev, tùy chọn
+│   │   ├── srs.md                      # đặc tả hành vi nhìn từ người dùng              (spec)
+│   │   ├── bd.md                       # thiết kế giải pháp tổng quan                   (spec)
+│   │   ├── assets/                     # ảnh wireframe dùng trong SRS                   (spec)
+│   │   ├── dd/{service}.md             # thiết kế chi tiết theo từng service            (develop)
+│   │   └── testcases/                  # test case và file Excel xuất ra                (testcase)
 │   ├── testing/                        # test-plan.md, suites/                          (testcase)
 │   ├── operations/                     # deployment.md, runbook.md                      (foundation)
 │   ├── decisions/                      # README.md, sdd/, rfc/, adr/                    (decision)
 │   └── changes/
 │       ├── active/{change}/            # scope.md, tasks.md, qa.md                      (develop)
 │       │   └── reviews/                # report review                                  (review)
-│       └── archive/                    # change đã đóng
-└── .aidlc/                             # tùy chỉnh của dự án, mục 4
+│       └── archive/                    # hồ sơ change đã đóng
+└── .aidlc/                             # cấu hình và tùy chỉnh riêng cho AI, xem mục 4
     ├── config.yml
     ├── perspectives/{type}.md
     ├── templates/
     └── retro/                          # retro log, feedback                            (retro)
 ```
 
-- Chỉ tạo file có nội dung, không cần đủ mọi thư mục.
-- Trạng thái tài liệu: `draft` → `approved` → `implemented`. Ý nghĩa ở [Quy trình, mục 6](process.md#6-liên-kết-nguồn-và-quản-lý-thay-đổi).
-- Quy ước đầy đủ về frontmatter, mã ID: [docs-conventions.md](../../shared/docs-conventions.md).
+- **Không cần tạo đủ toàn bộ cây thư mục trên.** Theo quy trình chuẩn, các tài liệu **bắt buộc** gồm: `docs/README.md`, `srd/` (hoặc tối thiểu `tdd/` cho từng service nếu dự án đã có code), `srs.md`, `testcases/`, `changes/active/{change}/scope.md` và report review trước khi merge. Các phần còn lại (`brd/`, `sad/`, `playbook/`, `common-spec/`, `brief.md`, `bd.md`, `dd/`, `testing/`, `operations/`, `decisions/`...) đều là **tùy chọn** — chỉ tạo khi dự án hoặc tính năng thực sự cần.
+- Nếu chưa biết loại thông tin nào nên đặt vào file nào hoặc muốn xem chi tiết điều kiện tạo từng loại tài liệu, tra cứu ở [Các loại tài liệu](documents.md).
+- Trạng thái tài liệu đi theo vòng đời `draft` → `approved` → `implemented`. Để hiểu khi nào được dùng tài liệu làm đầu vào và cách cập nhật khi yêu cầu đổi, đọc [Quy trình AI-DLC, mục 6](process.md#6-liên-kết-nguồn-và-quản-lý-thay-đổi).
+- Nếu cần chỉnh tay frontmatter hoặc tự đặt mã ID sao cho hợp lệ với script kiểm tra, xem [docs-conventions.md](../../shared/docs-conventions.md).
 
 ---
 
 ## 4. Điều chỉnh theo dự án
 
-Mọi file trong `.aidlc/` đều tùy chọn. Không có thì plugin dùng mặc định.
+Mọi file trong thư mục `.aidlc/` đều không bắt buộc. Nếu không tạo, plugin sẽ chạy theo cấu hình mặc định.
 
-**Cấu hình** ở `.aidlc/config.yml`, chỉ khai báo key muốn đổi:
+**Cấu hình chung** đặt tại `.aidlc/config.yml`, chỉ cần khai báo những key muốn đổi:
 
 | Key | Mặc định | Ý nghĩa |
 | --- | --- | --- |
-| `docs_dir` | `docs` | Thư mục gốc của tài liệu |
-| `review_impact_analysis` | `false` | `true`: mọi lần review đều phân tích phạm vi ảnh hưởng |
+| `docs_dir` | `docs` | Đường dẫn thư mục gốc chứa tài liệu |
+| `review_impact_analysis` | `false` | Đặt `true` nếu muốn mọi lần review đều phân tích phạm vi ảnh hưởng |
 
-**Perspective** là ghi chú của team về cách làm một loại tài liệu, đặt ở `.aidlc/perspectives/{type}.md`, với `{type}` là giá trị `type` trong frontmatter (`srs`, `bd`, `testcase`...) hoặc `review`. VD `.aidlc/perspectives/review.md`:
+**Perspective** là nơi ghi lại những yêu cầu riêng hoặc điểm hay phải chú ý của team cho từng loại tài liệu. File đặt tại `.aidlc/perspectives/{type}.md`, với `{type}` là loại tài liệu trong frontmatter (`srs`, `bd`, `testcase`...) hoặc `review`. Ví dụ `.aidlc/perspectives/review.md`:
 
 ```markdown
 - Ưu tiên kiểm tra phân quyền ở mọi API thay đổi dữ liệu.
 - Log không được chứa số điện thoại, email người dùng.
 ```
 
-Perspective không phải nguồn yêu cầu nghiệp vụ. Quy ước code đặt ở TDD, playbook của service, không đặt ở đây.
+Lưu ý: perspective không dùng để ghi yêu cầu nghiệp vụ (đặt ở SRS/SRD), và cũng không dùng để ghi quy ước code (đặt ở TDD và playbook của từng service).
 
-**Template riêng:** đặt file ở `.aidlc/templates/` với đường dẫn giống trong thư mục `templates/` của skill, VD `.aidlc/templates/features/_feature/srs.md` hoặc `.aidlc/templates/testcase.xlsx`.
+**Template riêng:** nếu muốn đổi mẫu tài liệu hoặc mẫu Excel xuất ra, đặt file của bạn vào `.aidlc/templates/` theo đúng đường dẫn tương đối giống trong thư mục `templates/` của skill — ví dụ `.aidlc/templates/features/_feature/srs.md` hoặc `.aidlc/templates/testcase.xlsx`.
 
-**Retro:** khi bạn sửa hoặc chê output của một skill, Gemini tự ghi log vào `.aidlc/retro/`. Log không tự đổi perspective; yêu cầu "chạy aidlc retro" để xem lại và áp dụng.
+**Retro:** mỗi khi bạn chỉnh sửa hoặc góp ý vào kết quả của một skill, Gemini sẽ tự ghi lại vào `.aidlc/retro/`. Các log này không tự động sửa perspective; khi rảnh bạn yêu cầu "chạy aidlc retro" để xem lại và quyết định điểm nào đáng đưa vào perspective.
 
 ---
 
 ## 5. Hành vi tự động (hook)
 
-| Khi nào | Plugin làm gì |
-| --- | --- |
-| Mở phiên | Dự án có `docs/README.md` do plugin tạo thì nạp file đó (quy tắc chọn skill luôn bật ở `rules/AGENTS.md`) |
-| Gemini sắp sửa code mà phiên chưa đọc gì trong `docs/services/` | Chặn một lần mỗi phiên, nhắc đọc tài liệu của service |
-| Cuối lượt có sửa code | Đề xuất review và test case nếu thay đổi đáng kể, một lần mỗi phiên |
-| Cuối lượt có sửa code mà phiên chưa đọc `docs/services/` | Ghi retro log, đọc tài liệu rồi rà lại thay đổi |
-| Cuối lượt sửa lại file đã sửa ở lượt trước, phiên có dùng skill aidlc | Bạn vừa sửa output của skill thì ghi retro log |
+Plugin cài sẵn một số hook để nhắc quy trình mà bạn không phải tự nhớ:
 
-Hai dòng về `docs/services/` chỉ áp dụng khi thư mục đó đã có tài liệu. Hook cuối lượt tốn thêm một lượt xử lý ngắn. Muốn tắt hết thì tắt plugin **AI-DLC** trên trang Customizations.
+| Thời điểm | Plugin làm gì |
+| --- | --- |
+| Khi bắt đầu phiên | Nếu dự án đã có `docs/README.md` do plugin tạo thì nạp sẵn mục lục tài liệu đó (quy tắc chọn skill luôn bật qua `rules/AGENTS.md`) |
+| Trước khi Gemini sửa code mà chưa đọc tài liệu trong `docs/services/` | Chặn một lần trong phiên để nhắc Gemini đọc TDD/playbook của service trước |
+| Cuối lượt có sửa code | Đề xuất chạy review và viết test case nếu thay đổi đủ lớn (chỉ nhắc một lần mỗi phiên) |
+| Cuối lượt có sửa code nhưng cả phiên vẫn chưa đọc `docs/services/` | Ghi retro log, sau đó đọc tài liệu service và rà lại phần vừa sửa |
+| Cuối lượt mà Gemini vừa sửa lại một file do chính skill tạo/sửa ở lượt trước | Nếu đó là lần bạn yêu cầu sửa output của skill, ghi retro log để rút kinh nghiệm |
+
+Hai hook liên quan tới `docs/services/` chỉ hoạt động khi thư mục này đã có tài liệu. Các hook chạy ở cuối lượt có thể tốn thêm vài giây xử lý. Nếu muốn tắt toàn bộ hook, hãy tắt plugin **AI-DLC** trên trang Customizations.
 
 ---
 
 ## 6. FAQ
 
-**Gemini không gọi đúng skill?** Nêu rõ tên skill, VD "dùng skill `spec` của plugin `aidlc`".
+**Gemini gọi nhầm skill?** Nêu rõ tên skill, ví dụ "dùng skill `spec` của plugin `aidlc`".
 
 **Không thấy plugin?** Kiểm tra thư mục nằm ở `~/.gemini/config/plugins/aidlc` (hoặc `.agents/plugins/aidlc`), có file `plugin.json` và đang bật trên trang Customizations.
 
-**Có bắt buộc làm đủ mọi tài liệu không?** Không. Thiếu tài liệu đứng trước thì Gemini báo một lần và hỏi bạn muốn làm nó trước hay làm tiếp.
+**Có bắt buộc phải tạo đủ mọi loại tài liệu không?** Không. Nếu bạn làm bước sau mà thiếu tài liệu đứng trước, Gemini chỉ báo một lần rồi hỏi bạn muốn tạo tài liệu trước hay làm tiếp luôn.
 
-**Muốn dừng ở bản nháp, chưa code?** Gemini luôn dừng chờ duyệt. Không xác nhận bước tiếp theo là được.
+**Muốn Gemini chỉ viết bản nháp, chưa đụng vào code?** Gemini luôn dừng lại chờ bạn duyệt sau mỗi tài liệu và trước khi code. Bạn chỉ cần không xác nhận bước tiếp theo là được.
 
-**Tài liệu khác với rule của dự án?** Rule của dự án (`AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.agents/rules/`) thắng; phần không mâu thuẫn vẫn áp dụng.
+**Tài liệu của plugin mâu thuẫn với rule của dự án?** Rule riêng của dự án (`AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.agents/rules/`) luôn được ưu tiên; những phần không mâu thuẫn trong tài liệu vẫn áp dụng bình thường.
 
-**Kiểm tra tài liệu bằng tay?** `python <thư mục plugin>/shared/scripts/aidlc_docs.py check docs`
+**Muốn tự chạy script kiểm tra tài liệu bằng tay?** Chạy lệnh: `python <thư mục plugin>/shared/scripts/aidlc_docs.py check docs`

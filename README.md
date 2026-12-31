@@ -5,10 +5,10 @@ English | [Tiếng Việt](docs/vi/README.vi.md)
 ## Table of contents
 
 - [Introduction](#introduction)
-  - [The problem](#the-problem)
-  - [Choosing aidlc or aidlc-lite](#choosing-aidlc-or-aidlc-lite)
+  - [What problem this plugin solves](#what-problem-this-plugin-solves)
+  - [Choosing between aidlc and aidlc-lite](#choosing-between-aidlc-and-aidlc-lite)
   - [Skills](#skills)
-  - [Detailed documentation](#detailed-documentation)
+  - [Which doc to read next](#which-doc-to-read-next)
 - [1. Installation](#1-installation)
   - [1.1. Requirements](#11-requirements)
   - [1.2. Install the plugin](#12-install-the-plugin)
@@ -22,66 +22,70 @@ English | [Tiếng Việt](docs/vi/README.vi.md)
 
 ## Introduction
 
-The `aidlc` plugin helps Gemini (Antigravity) follow a documented process: foundation documents → specification → test cases → code → review.
+`aidlc` is a concrete **agentic coding** workflow for Gemini (Antigravity). Instead of letting AI write code from ad-hoc prompts, your team works through a documented lifecycle: foundation docs, feature specs, test cases, code, and review.
 
-### The problem
+### What problem this plugin solves
 
-A system usually consists of several services owned by several teams. For example, a sales system has an API, an admin dashboard, a storefront and a mobile app. A feature such as placing an order touches several services at once, so each team can easily understand the requirements differently, and documents become scattered and fall behind the code. The plugin handles this as follows:
+Real systems usually span multiple services owned by different teams — for example, an e-commerce platform with a backend API, admin dashboard, storefront web app, and mobile app. A single feature like checkout touches several services at once. Without a shared process, each team interprets requirements differently, and documentation drifts away from what is actually running.
 
-- Each feature has **one** directory, with SRS, BD and test cases shared by all teams. Detail Design is split per service but still traces back to the same SRS.
-- Each service has its own technical documents (TDD, playbook). Gemini reads them before editing code, so the code follows that service's conventions.
-- Documents always describe the **running** system. Each round of changes has its own record, and the documents are updated only after the code is done.
-- Content has IDs and is cross-referenced. A script detects broken references and requirements without test cases.
+`aidlc` addresses this with four principles:
 
-A project with only one service can still use the plugin: `docs/services/` then has just one directory.
+- **One shared source of truth for every team:** each feature has a single folder holding its SRS, BD, and test cases. Detail Design splits per service, while still linking back to that same SRS.
+- **Per-service technical conventions:** each service has its own TDD and playbook. Before editing code, Gemini reads that service's docs so the code matches existing structure and conventions.
+- **Docs always match the live system:** new work goes into a separate change record. The main docs are updated only after the code is implemented and reviewed.
+- **Automated consistency checks:** requirements carry IDs that link across documents. Built-in scripts flag broken links and requirements that have no test cases.
 
-### Choosing `aidlc` or `aidlc-lite`
+For a single-service project, small team, or solo developer, simply skip the optional docs (such as SAD, BD, DD, Playbook, Test Plan) and keep the core ones; `docs/services/` will just have one subfolder.
+
+### Choosing between `aidlc` and `aidlc-lite`
 
 Both `aidlc` and `aidlc-lite` are concrete **agentic coding** workflows built on the same loop: Gemini drafts a document, stops for your approval, and only then writes code.
 
 - **`aidlc` (this plugin)** is the current version, suited for anything from multi-service, multi-team systems to single projects. For large projects or client-facing deliverables, use the full workflow (SRS, BD, per-service DD, architecture, technical decisions). For a single project, small team, or solo work, skip the optional docs to stay lightweight — and you can still scale up later on the same structure.
-- **[`aidlc-lite`](https://github.com/bianitech/aidlc-lite-gemini)** is the **legacy** version of `aidlc`, aimed at single projects, small teams, or solo developers, with the advantage of being **simpler to set up and use than `aidlc`**. You describe the project once in a few steering files (domain, stack, code structure), each feature uses three files (`requirements.md`, `design.md`, `tasks.md`), and bugs or small changes use a single file.
+- **[`aidlc-lite`](https://github.com/bianitech/aidlc-lite-gemini)** is the legacy version of `aidlc`, aimed at single projects, small teams, or solo developers, with the advantage of being **simpler to set up and use than `aidlc`**. You describe the project once in a few steering files (domain, stack, code structure), each feature uses three files (`requirements.md`, `design.md`, `tasks.md`), and bugs or small changes use a single file.
 
 | Criterion | `aidlc` (current) | `aidlc-lite` (legacy) |
 | --- | --- | --- |
 | Best for | Any project size: full workflow for multi-service/multi-team systems, or skip optional docs for single projects, small teams, or solo work | Single projects, small teams, or solo developers who want the simplest setup and usage |
-| Foundation documents | SRD, per-service TDD (SAD and playbook optional) | Steering: `product.md`, `tech.md`, `structure.md` |
-| Feature documents | SRS required; BD, API contract, DB design, and per-service Detail Design optional | `requirements.md`, `design.md`, `tasks.md` |
-| Requirement changes, bug fixes | Separate change record; SRS, API, and DB docs are updated when closing the change | One `cr_*.md` or `fixbug_*.md` file in the feature directory |
+| Foundation docs | SRD, per-service TDD (SAD and playbook optional) | Steering: `product.md`, `tech.md`, `structure.md` |
+| Feature docs | SRS required; BD, API contract, DB design, and per-service Detail Design optional | `requirements.md`, `design.md`, `tasks.md` |
+| Change requests and bug fixes | Separate change record; SRS, API, and DB docs are updated when closing the change | A single `cr_*.md` or `fixbug_*.md` file inside the feature folder |
 | Testing | Test cases (required); cross-feature test suites and test plan (optional) | Test cases |
 | Technical decisions | SDD, RFC, ADR (optional) | None |
-| File export | Word (SRS, BD), Excel (test cases) | Excel (test cases) |
+| File exports | Word (SRS, BD), Excel (test cases) | Excel (test cases) |
 | Number of skills | 7 | 4 |
-| Trade-off | More folders and concepts (change records, document statuses) | Legacy version; simpler to set up and use, but no SRS / BD and no per-service docs |
+| Trade-off | More folders and concepts (change records, document statuses) | Legacy version; simpler to set up and use, but no SRS/BD and no per-service docs |
 
-- **Starting a new project:** choose `aidlc`. For a single project, small team, or solo work, just skip the optional docs.
-- **Single project where you want the simplest possible setup, or already using the old layout:** you can choose [`aidlc-lite`](https://github.com/bianitech/aidlc-lite-gemini).
+Quick guide:
 
-Enable only **one** of the two plugins per project: with both enabled, hooks run twice and the skills overlap. The two plugins use different `docs/` structures and do not convert between them, so choose at the start of the project. `aidlc-lite` lives in its own repo: [aidlc-lite-gemini](https://github.com/bianitech/aidlc-lite-gemini).
+- **Starting a new project:** pick `aidlc`. For a single project, small team, or solo work, just skip the optional docs.
+- **Single project where you want the simplest possible setup, or already using the old layout:** you can pick [`aidlc-lite`](https://github.com/bianitech/aidlc-lite-gemini).
 
-> Projects that use the structure of `aidlc` 0.x (`docs/specs`, `docs/steerings`): the plugin does not convert it automatically. The `foundation` skill can read the old steering as input for writing the new foundation documents, but old specs must be rewritten when needed.
+Enable only **one** of the two plugins per project. Enabling both causes hooks to fire twice and skills to overlap. The two plugins also use different `docs/` layouts and do not auto-migrate between each other. `aidlc-lite` lives in its own repo: [aidlc-lite-gemini](https://github.com/bianitech/aidlc-lite-gemini).
+
+> Projects using the old `aidlc` 0.x layout (`docs/specs`, `docs/steerings`): the plugin does not auto-migrate to the new structure. You can use the `foundation` skill to read old steering files as input for the new foundation docs; old spec files will need to be rewritten as you touch them.
 
 ### Skills
 
-| Skill | Use when |
+| Skill | When to use |
 | --- | --- |
-| `foundation` | Create foundation documents: SRD, SAD, TDD, playbook, data migration, deployment, runbook |
-| `spec` | Write the SRS, BD, API contract and DB design of a feature; export SRS / BD to DOCX |
-| `develop` | Implement features, CRs, bug fixes, refactoring; write Detail Design; close the change |
-| `testcase` | Write test cases and the test plan for testers; export to Excel |
-| `review` | Review code and check it against the SRS, API contract and DB design |
-| `decision` | Compare options (SDD), collect feedback from teams (RFC), record decisions (ADR) |
-| `retro` | Turn lessons from your corrections of the output into project perspectives |
+| `foundation` | Create and update foundation docs: SRD, SAD, TDD, playbook, data migration, deployment, runbook |
+| `spec` | Write SRS, BD, API contracts, and DB design for uncoded features; export SRS/BD to Word |
+| `develop` | Implement features, handle CRs, fix bugs, refactor; write Detail Design; close changes |
+| `testcase` | Write manual test cases and test plans for testers; export to Excel |
+| `review` | Review code against SRS, API contracts, and DB design |
+| `decision` | Compare options (SDD), collect team feedback (RFC), record technical decisions (ADR) |
+| `retro` | Turn lessons from your corrections of AI output into project perspectives |
 
-Speak naturally ("write the SRS for the login screen", "review the code I just changed") and Gemini picks the skill. Name the skill when Gemini picks the wrong one, e.g. "use the `spec` skill of the `aidlc` plugin".
+You do not have to name the skill every time. Speak naturally (for example, "write an SRS for the login screen" or "review the code I just changed") and Gemini picks the right skill. Name the skill explicitly if Gemini chooses the wrong one, e.g. "use the `spec` skill of the `aidlc` plugin".
 
-### Detailed documentation
+### Which doc to read next
 
 | Document | Why read it |
 | --- | --- |
-| [AI-DLC process](docs/en/process.md) | Learn how roles divide work, how AI output gets approved, and how to handle mid-flight requirement changes |
-| [Document types](docs/en/documents.md) | Decide which documents your project actually needs, and know where each piece of information belongs so you avoid duplicates |
-| [Skill usage guide](docs/en/usage.md) | See how to invoke each skill day to day, with example prompts and practical guardrails |
+| [AI-DLC Process](docs/en/process.md) | Learn how roles divide work, how AI output gets approved, and how to handle mid-flight requirement changes |
+| [Document Types](docs/en/documents.md) | Decide which documents your project actually needs, and know where each piece of information belongs so you avoid duplicates |
+| [Skill Usage Guide](docs/en/usage.md) | See how to invoke each skill day to day, with example prompts and practical guardrails |
 
 ---
 
@@ -91,12 +95,12 @@ Follow these steps in order: check the requirements (1.1) → install the plugin
 
 ### 1.1. Requirements
 
-- Google Antigravity (Gemini)
-- Node.js (runs the plugin's hooks in `hooks/aidlc-hooks.js`)
-- Python 3: runs the document check scripts. Install extra packages only when you need the following:
-  - DOCX (SRS / BD): `pip install python-docx`
-  - Excel (test cases): `pip install openpyxl`
-  - Marking HTML wireframes: `pip install beautifulsoup4`
+- Google Antigravity (Gemini).
+- Node.js to run the plugin hooks in `hooks/aidlc-hooks.js`.
+- Python 3 to run document validation scripts. Install extra packages only when you use these features:
+  - Export SRS/BD to Word (DOCX): `pip install python-docx`
+  - Export test cases to Excel: `pip install openpyxl`
+  - Mark UI components on HTML wireframes: `pip install beautifulsoup4`
 
 ### 1.2. Install the plugin
 
@@ -164,140 +168,143 @@ All rules in `rules/` are active whenever the plugin is enabled. To drop an opti
 
 ## 2. Quick start
 
-**Step 1. Put the customer's requirements** (HLR, BRD), if any, in `docs/system/brd/`.
+**Step 1. Place client requirements** (HLR, BRD), if you have them, in `docs/system/brd/`.
 
-**Step 2. Create the foundation documents**, once per project:
+**Step 2. Create foundation docs** (once per project):
 
 ```text
 Use the foundation skill: initialize docs for this project
 ```
 
-Gemini proposes a list of documents, writes them one by one and waits for your approval. A project that already has code should have at least a TDD for each service. You can still build features without foundation documents: Gemini follows the conventions already in the code.
+Gemini proposes a list of foundation docs, drafts each one, and stops for your approval. For an existing codebase, create at least a TDD for each service. If you have not created foundation docs yet, you can still build features — Gemini will follow the conventions already in the code.
 
-**Step 3. Build a feature:**
+**Step 3. Build a feature through the workflow:**
 
 ```text
-Use the spec skill: write the SRS for request approval, wireframes are in docs/interfaces/ui/
-Use the spec skill: write the BD for leave-approval
+Use the spec skill: write SRS for leave approval, wireframe is in docs/interfaces/ui/
+Use the spec skill: write BD for leave-approval
 Use the testcase skill: write test cases for leave-approval
 Use the develop skill: implement leave-approval
 Use the review skill: review this change
-Use the develop skill: close the change
+Use the develop skill: close change
 ```
 
-Gemini stops for your approval after each document and before coding. Run the review in a new session, and close the change before merging.
+Gemini stops for your approval after each document and before editing code. Run review in a fresh session, and close the change before merging your PR.
 
-**For a bug fix or a requirement change**, just say it:
+**For bug fixes or change requests**, just state them directly:
 
 ```text
-fix bug: approving a request twice deducts leave twice
+fix bug: approving a leave request twice deducts leave balance twice
 ```
 
-Details for each skill: [Skill usage guide](docs/en/usage.md).
+To see how to call each skill in different situations and avoid missing steps, read the [Skill Usage Guide](docs/en/usage.md).
 
 ---
 
 ## 3. Document structure
 
-The name in parentheses is the skill that creates the document. `[read-only]` marks documents provided by people; the plugin does not edit them. Contents of each type: [Document types](docs/en/documents.md).
+Names in parentheses show which skill creates each file. `[read-only]` marks human-provided inputs that the plugin reads but never edits.
 
 ```text
 project-root/
 ├── docs/
-│   ├── README.md                       # entry point: service list, document map       (foundation)
-│   ├── CHANGELOG.md                    # log of document changes
-│   ├── system/                         # system-wide
-│   │   ├── brd/                        # [read-only] HLR, BRD from the customer
-│   │   ├── srd/                        # requirements: function list, permissions, NFR (foundation)
-│   │   ├── sad/                        # architecture                                  (foundation)
-│   │   ├── data-migration/             # moving data from the old system               (foundation)
-│   │   └── common-spec/                # screenflow, messages, error codes, validation (spec)
-│   ├── interfaces/                     # contact points between the parts
+│   ├── README.md                       # overview: service list, document index          (foundation)
+│   ├── CHANGELOG.md                    # document change log
+│   ├── system/                         # system-wide documents
+│   │   ├── brd/                        # [read-only] client HLR, BRD
+│   │   ├── srd/                        # system requirements: functions, permissions, NFR (foundation)
+│   │   ├── sad/                        # system architecture                             (foundation)
+│   │   ├── data-migration/             # data migration plan from legacy system          (foundation)
+│   │   └── common-spec/                # shared specs: screens, messages, errors         (spec)
+│   ├── interfaces/                     # boundaries between components
 │   │   ├── ui/                         # [read-only] mockups, prototypes
-│   │   ├── contracts/api/{service}/    # index.md, one file per API                    (spec)
-│   │   └── databases/{database}/       # erd.md, tables/                               (spec)
-│   ├── services/{service}/             # one deployment unit: backend, web, mobile
-│   │   ├── README.md                   # when to read which file                       (foundation)
-│   │   ├── tdd/                        # stack, code structure, coding conventions     (foundation)
-│   │   ├── playbook/                   # commands, sample code, Definition of Done     (foundation)
-│   │   └── runbook.md                  # operations for this service                   (foundation)
-│   ├── features/{feature}/             # one feature, shared by all teams
-│   │   ├── brief.md                    # [read-only] dev's understanding of the requirements, optional
-│   │   ├── srs.md                      # behavior as seen by the user                  (spec)
-│   │   ├── bd.md                       # overall solution                              (spec)
-│   │   ├── assets/                     # wireframes of the SRS                         (spec)
-│   │   ├── dd/{service}.md             # detailed design per service                   (develop)
-│   │   └── testcases/                  # test cases, exported Excel files              (testcase)
-│   ├── testing/                        # test-plan.md, suites/                         (testcase)
-│   ├── operations/                     # deployment.md, runbook.md                     (foundation)
-│   ├── decisions/                      # README.md, sdd/, rfc/, adr/                   (decision)
+│   │   ├── contracts/api/{service}/    # index.md, one file per API                      (spec)
+│   │   └── databases/{database}/       # erd.md, tables/                                 (spec)
+│   ├── services/{service}/             # one deployable unit: backend, web, mobile
+│   │   ├── README.md                   # when to read which file                         (foundation)
+│   │   ├── tdd/                        # tech stack, code structure, coding conventions  (foundation)
+│   │   ├── playbook/                   # commands, code patterns, Definition of Done     (foundation)
+│   │   └── runbook.md                  # service-specific operations guide               (foundation)
+│   ├── features/{feature}/             # one feature, shared across all teams
+│   │   ├── brief.md                    # [read-only] optional quick notes from dev
+│   │   ├── srs.md                      # user-facing behavior spec                       (spec)
+│   │   ├── bd.md                       # high-level solution design                      (spec)
+│   │   ├── assets/                     # wireframe images used in SRS                    (spec)
+│   │   ├── dd/{service}.md             # per-service detail design                       (develop)
+│   │   └── testcases/                  # test cases and exported Excel files             (testcase)
+│   ├── testing/                        # test-plan.md, suites/                           (testcase)
+│   ├── operations/                     # deployment.md, runbook.md                       (foundation)
+│   ├── decisions/                      # README.md, sdd/, rfc/, adr/                     (decision)
 │   └── changes/
-│       ├── active/{change}/            # scope.md, tasks.md, qa.md                     (develop)
-│       │   └── reviews/                # review reports                                (review)
-│       └── archive/                    # closed changes
-└── .aidlc/                             # project customization, section 4
+│       ├── active/{change}/            # scope.md, tasks.md, qa.md                       (develop)
+│       │   └── reviews/                # review reports                                  (review)
+│       └── archive/                    # closed change records
+└── .aidlc/                             # AI-specific config and customization, see section 4
     ├── config.yml
     ├── perspectives/{type}.md
     ├── templates/
-    └── retro/                          # retro logs, feedback                          (retro)
+    └── retro/                          # retro logs, plugin feedback                     (retro)
 ```
 
-- Only files with real content are created; not every directory is needed.
-- Document status: `draft` → `approved` → `implemented`. See [Process, section 6](docs/en/process.md#6-source-links-and-change-management) for the meanings.
-- Full conventions for frontmatter and IDs: [docs-conventions.md](shared/docs-conventions.md).
+- **You do not need every folder above.** In the standard workflow, **required** docs are: `docs/README.md`, `srd/` (or at least per-service `tdd/` for existing codebases), `srs.md`, `testcases/`, `changes/active/{change}/scope.md`, and a review report before merging. Everything else (`brd/`, `sad/`, `playbook/`, `common-spec/`, `brief.md`, `bd.md`, `dd/`, `testing/`, `operations/`, `decisions/`, etc.) is **optional** — create it only when the project or feature needs it.
+- To see where each piece of information belongs and the exact conditions for creating each document type, check [Document Types](docs/en/documents.md).
+- Documents move through `draft` → `approved` → `implemented`. To see when a doc can be used as input and how updates work when requirements change, read [AI-DLC Process, section 6](docs/en/process.md#6-source-links-and-change-management).
+- If you edit frontmatter or assign IDs by hand and need them to pass validation scripts, check [docs-conventions.md](shared/docs-conventions.md).
 
 ---
 
 ## 4. Project customization
 
-Every file in `.aidlc/` is optional. Without them the plugin uses the defaults.
+Every file inside `.aidlc/` is optional. If omitted, the plugin uses sensible defaults.
 
-**Configuration** is in `.aidlc/config.yml`; declare only the keys you want to change:
+**General config** lives in `.aidlc/config.yml` — declare only the keys you want to override:
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| `docs_dir` | `docs` | Root directory of the documents |
-| `review_impact_analysis` | `false` | `true`: every review analyzes the impact scope |
+| `docs_dir` | `docs` | Root folder for project documents |
+| `review_impact_analysis` | `false` | Set to `true` to include impact analysis in every review |
 
-A **perspective** is the team's notes on how to write one type of document, stored in `.aidlc/perspectives/{type}.md`, where `{type}` is the `type` value in the frontmatter (`srs`, `bd`, `testcase`...) or `review`. Example `.aidlc/perspectives/review.md`:
+**Perspectives** capture team-specific rules or things to watch out for when producing a given document type. Place them at `.aidlc/perspectives/{type}.md`, where `{type}` matches the frontmatter `type` (`srs`, `bd`, `testcase`, ...) or `review`. Example `.aidlc/perspectives/review.md`:
 
 ```markdown
-- Prioritize checking authorization on every API that changes data.
-- Logs must not contain users' phone numbers or emails.
+- Always verify authorization checks on every API that mutates data.
+- Never log user phone numbers or email addresses.
 ```
 
-A perspective is not a source of business requirements. Coding conventions belong in the service's TDD and playbook, not here.
+Note: perspectives are not for business requirements (put those in SRS/SRD) and not for coding conventions (put those in each service's TDD and playbook).
 
-**Custom templates:** put files in `.aidlc/templates/` with the same path as in the skill's `templates/` directory, e.g. `.aidlc/templates/features/_feature/srs.md` or `.aidlc/templates/testcase.xlsx`.
+**Custom templates:** to override a document template or Excel export template, place your file in `.aidlc/templates/` at the same relative path as in the skill's `templates/` folder — for example `.aidlc/templates/features/_feature/srs.md` or `.aidlc/templates/testcase.xlsx`.
 
-**Retro:** when you correct or criticize a skill's output, Gemini writes a log to `.aidlc/retro/` by itself. Logs do not change perspectives by themselves; ask "run aidlc retro" to review and apply them.
+**Retro:** whenever you edit or push back on a skill's output, Gemini logs it in `.aidlc/retro/`. Logs do not change perspectives automatically; ask "run aidlc retro" periodically to review them and promote useful lessons into perspectives.
 
 ---
 
 ## 5. Automatic behavior (hooks)
 
+The plugin ships with hooks that enforce the workflow automatically so you do not have to remember every step:
+
 | When | What the plugin does |
 | --- | --- |
-| A session starts | If the project has a `docs/README.md` created by the plugin, loads that file (the skill selection rules are always on in `rules/AGENTS.md`) |
-| Gemini is about to edit code and the session has not read anything in `docs/services/` yet | Blocks once per session and reminds Gemini to read the service's documents |
-| A turn that edited code ends | Suggests a review and test cases if the change is significant, once per session |
-| A turn that edited code ends and the session has not read `docs/services/` | Writes a retro log, reads the documents, then re-checks the change |
-| A turn that re-edited a file from an earlier turn ends, in a session that used an aidlc skill | If you just corrected a skill's output, writes a retro log |
+| Session start | If the project has a plugin-generated `docs/README.md`, loads that document index (skill selection rules are always on via `rules/AGENTS.md`) |
+| Before Gemini edits code without having read `docs/services/` | Blocks once per session to remind Gemini to read the service's TDD/playbook first |
+| End of a turn that edited code | Suggests running review and updating test cases if the change is substantial (at most once per session) |
+| End of a turn that edited code when `docs/services/` was still not read | Writes a retro log, then reads the service docs and re-checks the edits |
+| End of a turn where Gemini re-edited a file created/edited by a skill in an earlier turn | If you asked to fix the skill's output, writes a retro log so the lesson is captured |
 
-The two rows about `docs/services/` apply only when that directory already has documents. The end-of-turn hook costs one short extra turn. To turn everything off, disable the **AI-DLC** plugin on the Customizations page.
+The two `docs/services/` hooks only activate once that directory contains docs. End-of-turn hooks can add a few seconds of processing. To turn off all hooks, disable the **AI-DLC** plugin on the Customizations page.
 
 ---
 
 ## 6. FAQ
 
-**Gemini does not call the right skill?** Name it explicitly, e.g. "use the `spec` skill of the `aidlc` plugin".
+**Gemini picked the wrong skill?** Name it explicitly, e.g. "use the `spec` skill of the `aidlc` plugin".
 
 **Plugin not showing up?** Check that the directory is at `~/.gemini/config/plugins/aidlc` (or `.agents/plugins/aidlc`), contains `plugin.json`, and is enabled on the Customizations page.
 
-**Do I have to write every document?** No. If an earlier document is missing, Gemini tells you once and asks whether you want to write it first or continue.
+**Do I have to create every document type?** No. If a prerequisite document is missing, Gemini mentions it once and asks whether you want to create it first or proceed anyway.
 
-**Want to stop at the draft, without coding?** Gemini always stops for approval. Just do not confirm the next step.
+**Want Gemini to stop at a draft without touching code?** Gemini always pauses for your approval after each doc and before coding. Simply do not approve the next step.
 
-**Documents conflict with the project rules?** The project rules (`AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.agents/rules/`) win; the non-conflicting parts still apply.
+**Plugin docs conflict with project rules?** Project rules (`AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.agents/rules/`) always win; non-conflicting parts of the docs still apply.
 
-**Want to check the documents manually?** `python <plugin directory>/shared/scripts/aidlc_docs.py check docs`
+**Want to run the document validation script manually?** Run: `python <plugin-dir>/shared/scripts/aidlc_docs.py check docs`
